@@ -70,20 +70,20 @@ const OrderProgress = ({ order }) => {
         : CUSTOMER_TRACKING_STEPS[currentStep]?.label || 'Processing';
 
     return (
-        <div className="mt-3">
-            <div className="flex items-center justify-between gap-3 text-[11px]">
-                <span className={`font-medium ${isCancelled ? 'text-red-600' : 'text-orange-600'}`}>
+        <div className="mt-4 rounded-[1.15rem] bg-[#fff6ef] px-4 py-3.5 md:mt-3 md:rounded-none md:bg-transparent md:px-0 md:py-0">
+            <div className="flex items-center justify-between gap-3 text-[13px]">
+                <span className={`font-bold ${isCancelled ? 'text-red-600' : 'text-[#f36a0a]'}`}>
                     {currentLabel}
                 </span>
                 {!isCancelled ? (
-                    <span className="text-gray-400">
+                    <span className="font-medium text-[#7e8799]">
                         Step {currentStep + 1} of {totalSteps}
                     </span>
                 ) : null}
             </div>
-            <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100">
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e9e9eb]">
                 <div
-                    className={`h-full rounded-full transition-all ${isCancelled ? 'bg-red-400' : 'bg-orange-500'}`}
+                    className={`h-full rounded-full transition-all ${isCancelled ? 'bg-red-400' : 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00]'}`}
                     style={{ width: `${progress}%` }}
                 />
             </div>
@@ -92,7 +92,7 @@ const OrderProgress = ({ order }) => {
 };
 
 const ItemThumbnails = ({ items }) => {
-    const visible = items.slice(0, 3);
+    const visible = items.slice(0, 1);
     const overflow = items.length - visible.length;
 
     return (
@@ -100,18 +100,18 @@ const ItemThumbnails = ({ items }) => {
             {visible.map((item, index) => (
                 <div
                     key={`${item.product?._id || index}-${index}`}
-                    className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 ${index > 0 ? '-ml-2 ring-2 ring-white' : ''}`}
+                    className={`relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f1f2f5] ${index > 0 ? '-ml-2 ring-2 ring-white' : ''}`}
                 >
                     {item.product?.image?.[0] ? (
                         <Image
                             src={item.product.image[0]}
                             alt={item.product.name || 'Product'}
-                            width={36}
-                            height={36}
+                            width={64}
+                            height={64}
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <span className="text-[10px] font-bold text-gray-400">?</span>
+                        <span className="text-2xl font-bold text-gray-500">?</span>
                     )}
                 </div>
             ))}
@@ -275,8 +275,8 @@ const MyOrders = () => {
 
     return (
         <>
-            <Navbar hideMobileHeader mobilePageTitle="Orders" />
-            <main className="min-h-screen bg-white px-4 py-6 sm:px-6 md:px-10 lg:px-12">
+            <Navbar hideMobileHeader mobilePageTitle="Orders" mobilePageHeaderVariant="store" />
+            <main className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.11),transparent_34%),radial-gradient(ellipse_at_100%_100%,rgba(255,122,26,0.09),transparent_28%),#fffdfb] px-4 pb-28 pt-4 sm:px-6 md:bg-white md:px-10 md:py-6 md:pb-6 lg:px-12">
                 <div className="mx-auto max-w-3xl">
                     <header className="hidden items-start justify-between gap-4 md:flex">
                         <div>
@@ -301,7 +301,7 @@ const MyOrders = () => {
                     </header>
 
                     {orders.length > 0 && (
-                        <div className="mt-5 inline-flex rounded-full bg-gray-100 p-1">
+                        <div className="mt-1 inline-flex rounded-full bg-[#f0f1f4] p-1.5 md:mt-5 md:bg-gray-100 md:p-1">
                             {[
                                 ["all", "All"],
                                 ["active", "Active"],
@@ -310,12 +310,17 @@ const MyOrders = () => {
                                     key={value}
                                     type="button"
                                     onClick={() => setFilter(value)}
-                                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                                    className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-[14px] font-bold transition md:px-3.5 md:py-1.5 md:text-xs md:font-medium ${
                                         filter === value
-                                            ? 'bg-white text-gray-950 shadow-sm'
-                                            : 'text-gray-500 hover:text-gray-700'
+                                            ? 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_6px_16px_rgba(244,90,0,0.22)] md:bg-white md:text-gray-950 md:shadow-sm'
+                                            : 'text-[#677084] hover:text-gray-700'
                                     }`}
                                 >
+                                    {value === "all" ? (
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+                                    ) : (
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                    )}
                                     {label}
                                 </button>
                             ))}
@@ -327,7 +332,7 @@ const MyOrders = () => {
                             <OrdersPageSkeleton titleWidth="w-32" />
                         </div>
                     ) : (
-                        <div className="mt-5 divide-y divide-gray-100">
+                        <div className="mt-5 space-y-4 md:divide-y md:space-y-0 md:divide-gray-100">
                             {filteredOrders.length === 0 ? (
                                 <div className="py-16 text-center">
                                     <p className="text-sm text-gray-500">
@@ -342,7 +347,7 @@ const MyOrders = () => {
                                 const firstItemName = order.items[0]?.product?.name || 'Order items';
 
                                 return (
-                                    <article key={order._id} className="py-4 first:pt-0">
+                                    <article key={order._id} className="rounded-[1.5rem] border border-white bg-white/95 p-3.5 shadow-[0_10px_28px_rgba(24,36,59,0.08)] ring-1 ring-slate-100 md:rounded-none md:border-0 md:bg-transparent md:p-4 md:shadow-none md:ring-0 md:first:pt-0">
                                         <button
                                             type="button"
                                             onClick={() => toggleExpanded(order._id)}
@@ -354,11 +359,11 @@ const MyOrders = () => {
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-start justify-between gap-3">
                                                         <div className="min-w-0">
-                                                            <p className="truncate text-sm font-medium text-gray-950">
+                                                            <p className="line-clamp-2 text-[15px] font-bold leading-[1.35] text-[#111b3a] md:truncate md:text-sm md:font-medium md:text-gray-950">
                                                                 {firstItemName}
                                                                 {order.items.length > 1 ? ` +${order.items.length - 1} more` : ''}
                                                             </p>
-                                                            <p className="mt-0.5 text-xs text-gray-500">
+                                                            <p className="mt-1 text-[11px] leading-4 text-[#838b9c] md:text-xs md:text-gray-500">
                                                                 #{String(order._id).slice(-8).toUpperCase()}
                                                                 <span className="mx-1.5 text-gray-300">·</span>
                                                                 {formatOrderDate(order.date)} at {formatOrderTime(order.date)}
@@ -366,40 +371,11 @@ const MyOrders = () => {
                                                         </div>
 
                                                         <div className="shrink-0 text-right">
-                                                            <p className="text-sm font-semibold text-gray-950">{formatCurrency(order.amount)}</p>
-                                                            <p className="text-[11px] text-gray-400">{totalItems} item{totalItems === 1 ? '' : 's'}</p>
+                                                            <p className="text-[16px] font-extrabold text-[#111b3a] md:text-sm md:font-semibold md:text-gray-950">{formatCurrency(order.amount)}</p>
+                                                            <p className="mt-1 text-[12px] font-medium text-[#858d9e] md:mt-0 md:text-[11px] md:text-gray-400">{totalItems} item{totalItems === 1 ? '' : 's'}</p>
                                                         </div>
                                                     </div>
 
-                                                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${getOrderStatusBadgeClass(order.status)}`}>
-                                                            {getOrderStatusDisplay(order.status)}
-                                                        </span>
-                                                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${getPaymentStatusBadgeClass(order.paymentStatus)}`}>
-                                                            {order.paymentStatus}
-                                                        </span>
-                                                        {order.paymentMethodLabel ? (
-                                                            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-600">
-                                                                {order.paymentMethodLabel}
-                                                            </span>
-                                                        ) : null}
-                                                        {order.returnRequest?.status && order.returnRequest.status !== "NONE" ? (
-                                                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${returnStatusStyles[order.returnRequest.status] || "bg-gray-100 text-gray-600"}`}>
-                                                                {returnStatusLabels[order.returnRequest.status] || order.returnRequest.status}
-                                                            </span>
-                                                        ) : null}
-                                                        <span className="text-[10px] text-gray-400">
-                                                            {order.deliveryModeLabel}
-                                                        </span>
-                                                    </div>
-
-                                                    <OrderProgress order={order} />
-
-                                                    {latestEvent && !isExpanded ? (
-                                                        <p className="mt-2 line-clamp-1 text-[11px] text-gray-400">
-                                                            {latestEvent.title}
-                                                        </p>
-                                                    ) : null}
                                                 </div>
 
                                                 <svg
@@ -411,6 +387,46 @@ const MyOrders = () => {
                                                     <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                                                 </svg>
                                             </div>
+                                        </button>
+
+                                        <div className="mt-4 flex flex-wrap items-center gap-2 md:mt-2 md:gap-1.5">
+                                            <span className={`rounded-full px-3 py-2 text-[11px] font-semibold md:px-2 md:py-0.5 md:text-[10px] md:font-medium ${getOrderStatusBadgeClass(order.status)}`}>
+                                                {String(order.status).toUpperCase().includes("FAIL") || String(order.status).toUpperCase().includes("CANCEL") ? (
+                                                    <svg className="mr-1 inline h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8"/><path d="m9 9 6 6m0-6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
+                                                ) : (
+                                                    <svg className="mr-1 inline h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8"/><path d="m8 12 2.5 2.5L16 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                                )}
+                                                {getOrderStatusDisplay(order.status)}
+                                            </span>
+                                            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold md:px-2 md:py-0.5 md:text-[10px] md:font-medium ${getPaymentStatusBadgeClass(order.paymentStatus)}`}>
+                                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.5 6.5h17v12h-17zM3.5 10h17M7 15h3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                                {order.paymentStatus}
+                                            </span>
+                                            {order.paymentMethodLabel ? (
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f0f1f4] px-3 py-2 text-[11px] font-semibold text-[#26324b] md:px-2 md:py-0.5 md:text-[10px] md:font-medium">
+                                                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h3l4 4v2h-7zM7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm11 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                                    {order.paymentMethodLabel}
+                                                </span>
+                                            ) : null}
+                                            {order.returnRequest?.status && order.returnRequest.status !== "NONE" ? (
+                                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${returnStatusStyles[order.returnRequest.status] || "bg-gray-100 text-gray-600"}`}>
+                                                    {returnStatusLabels[order.returnRequest.status] || order.returnRequest.status}
+                                                </span>
+                                            ) : null}
+                                            <span className="rounded-full bg-[#f0f1f4] px-3 py-2 text-[11px] font-semibold text-[#858d9e] md:rounded-none md:bg-transparent md:px-0 md:py-0 md:text-[10px] md:font-normal md:text-gray-400">
+                                                {order.deliveryModeLabel}
+                                            </span>
+                                        </div>
+
+                                        <OrderProgress order={order} />
+                                        {latestEvent && !isExpanded ? (
+                                            <p className="mt-2 hidden line-clamp-1 text-[11px] text-gray-400 md:block">{latestEvent.title}</p>
+                                        ) : null}
+
+                                        <button type="button" onClick={() => toggleExpanded(order._id)} className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-full bg-gradient-to-r from-[#fff3e8] to-[#fff0e2] px-4 text-left text-[14px] font-bold text-[#e95a0a] transition hover:from-[#ffead9] hover:to-[#ffeddf] md:hidden">
+                                            <svg className="h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.5h12v17H6zM9 8h6M9 12h6M9 16h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                            <span className="min-w-0 flex-1 truncate">{latestEvent?.title?.toLowerCase().includes("payment") ? latestEvent.title : "View Order Details"}</span>
+                                            <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                         </button>
 
                                         {isExpanded ? (
