@@ -20,7 +20,7 @@ const Home = async () => {
     <>
       <Navbar />
       <MegaStoreHome siteContent={siteContent} initialProducts={initialProducts} />
-      <Footer variant="home" />
+      <Footer />
     </>
   );
 };

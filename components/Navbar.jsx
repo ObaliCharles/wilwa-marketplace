@@ -62,8 +62,9 @@ const formatBadgeCount = (count) => {
 };
 
 const NotificationIcon = () => (
-  <svg className="h-5 w-5 text-gray-800" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-    <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 5a4 4 0 0 0-4 4v2.9c0 .5-.2 1-.5 1.4L6 15h12l-1.5-1.7c-.3-.4-.5-.9-.5-1.4V9a4 4 0 0 0-4-4Zm0 14a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 19Z" />
+  <svg className="h-[21px] w-[21px] text-gray-900" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+    <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M12 3V2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
   </svg>
 );
 
@@ -80,8 +81,8 @@ const UserLineIcon = ({ className = "h-5 w-5" }) => (
 );
 
 const MenuIcon = () => (
-  <svg className="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-    <path stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" d="M4 7h16M4 12h16M4 17h16" />
+  <svg className="h-[22px] w-[22px]" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
   </svg>
 );
 
@@ -289,16 +290,7 @@ const StoreLogo = () => (
   <Image className="h-auto w-28 md:w-32" src={assets.logo} alt="Wilwa" priority />
 );
 
-const MobileStoreMark = () => (
-  <span className="flex h-10 items-center gap-1.5" aria-label="Wilwa">
-    <svg className="h-8 w-8 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
-      <path d="M11 15v-4a9 9 0 0 1 18 0v4" fill="none" stroke="#f36a0a" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M5 14h30l-2.2 20a3 3 0 0 1-3 2.7H10.2a3 3 0 0 1-3-2.7L5 14Z" fill="#f36a0a" />
-      <text x="20" y="30" textAnchor="middle" fill="white" fontSize="17" fontWeight="800" fontFamily="Arial, sans-serif">w</text>
-    </svg>
-    <span className="text-[27px] font-extrabold leading-none tracking-[-0.06em] text-gray-950">wilwa</span>
-  </span>
-);
+const MobileStoreMark = () => <Image className="h-auto w-28" src={assets.logo} alt="Wilwa" priority />;
 
 const DockIcon = ({ type, className = "h-6 w-6" }) => {
   const paths = {
@@ -1081,9 +1073,8 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
         </div>
       ) : null}
 
-      {isMobileMenuOpen ? (
-        <div className="fixed inset-x-0 top-0 bottom-[var(--app-dock-h)] z-[47] bg-black/35 md:hidden" onClick={() => setIsMobileMenuOpen(false)}>
-          <aside className="h-full w-[82vw] max-w-[20rem] overflow-y-auto bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+      <div className={`fixed inset-0 z-[47] bg-black/35 transition-opacity duration-300 md:hidden ${isMobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setIsMobileMenuOpen(false)} aria-hidden={!isMobileMenuOpen}>
+          <aside className={`h-full w-[82vw] max-w-[20rem] overflow-y-auto bg-white shadow-2xl transition-transform duration-300 ease-out ${isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`} onClick={(event) => event.stopPropagation()}>
             <div className="sticky top-0 z-10 flex items-center gap-2.5 border-b border-gray-100 bg-white px-3.5 py-3">
               <button type="button" onClick={() => setIsMobileMenuOpen(false)} aria-label="Close menu" className="flex h-8 w-8 items-center justify-center rounded-full text-gray-950">
                 <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
@@ -1151,7 +1142,6 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
             </div>
           </aside>
         </div>
-      ) : null}
 
       {hideMobileHeader && mobilePageTitle ? (
         <MobilePageHeader
@@ -1280,23 +1270,13 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
           </button>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
-            {isAuthenticated ? (
-              <button type="button" onClick={() => navigate('/inbox')} aria-label="Open notifications" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-900">
+            <button type="button" onClick={() => isAuthenticated ? navigate('/inbox') : openSignIn()} aria-label="Open notifications" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-900">
                 <NotificationIcon />
                 {unreadNotificationsCount > 0 && (
                   <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1rem] items-center justify-center rounded-full bg-orange-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
                     {formatBadgeCount(unreadNotificationsCount)}
                   </span>
                 )}
-              </button>
-            ) : null}
-            <button type="button" onClick={() => navigate('/cart')} aria-label="Open cart" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-900">
-              <AccountMenuIcon type="cart" className="h-6 w-6" />
-              {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1rem] items-center justify-center rounded-full bg-orange-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
-                  {formatBadgeCount(cartCount)}
-                </span>
-              )}
             </button>
             <button
               type="button"
@@ -1372,7 +1352,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
         </div>
       </header>
 
-      <nav className={`fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[48] bg-transparent p-0 shadow-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:hidden ${isNavHidden ? "translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}>
+      <nav className={`fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[48] bg-transparent p-0 shadow-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:hidden ${isNavHidden || isMobileMenuOpen ? "translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}>
         <div className="relative mx-auto grid max-w-xl grid-cols-5 rounded-full border border-gray-100 bg-white/95 px-2 py-2 text-xs font-semibold text-gray-600 shadow-[0_12px_36px_rgba(15,23,42,0.16)] backdrop-blur-xl">
           {[
             { key: "home", label: "Home", href: "/", icon: <DockIcon type="home" /> },

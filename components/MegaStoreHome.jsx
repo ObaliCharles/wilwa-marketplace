@@ -439,19 +439,18 @@ const MobileRoundCategory = ({ label, category, icon, imageUrl, navigate }) => {
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center"
+      className="group relative h-[5.1rem] w-[7.4rem] shrink-0 overflow-hidden rounded-xl bg-[#fff3e9] text-center shadow-sm ring-1 ring-orange-100/70"
     >
-      <span className="flex h-11 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#fff5ee] text-2xl ring-1 ring-orange-100/80">
+      <span className="flex h-full w-full items-center justify-center overflow-hidden text-2xl">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={label} className="h-full w-full object-contain p-1.5" loading="eager" fetchPriority="high" decoding="async" />
+          <img src={imageUrl} alt={label} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="eager" fetchPriority="high" decoding="async" />
         ) : icon ? (
           <span aria-hidden="true">{icon}</span>
         ) : (
           <CategoryLineIcon category={category} className="h-5 w-5 text-gray-700" />
         )}
       </span>
-      <span className="line-clamp-2 min-h-7 px-0.5 text-[10px] font-semibold leading-[13px] text-gray-900">{label}</span>
     </button>
   );
 };
@@ -741,26 +740,26 @@ const MobileHome = ({
         <PromoPlaceholder navigate={navigate} className="aspect-[2.9/1] w-full rounded-[1.35rem] shadow-sm" />
       )}
 
-      <section className="-mx-3 mt-3 overflow-x-auto px-3" aria-label="Shop by category">
-        <div className="flex justify-between gap-1.5 pb-1">
+      <section className="-mx-3 mt-3 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Shop by category">
+        <div className="flex gap-2 pb-1">
           {categoryTiles.map((category) => (
             <MobileRoundCategory key={category.value} label={category.label} category={category.value} icon={category.icon} imageUrl={category.imageUrl} navigate={navigate} />
           ))}
-          <button type="button" onClick={() => navigate("/categories")} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-            <span className="flex h-11 w-full items-center justify-center rounded-2xl bg-[#fff5ee] text-gray-700 ring-1 ring-orange-100/80"><UtilityIcon type="grid" /></span>
-            <span className="min-h-7 text-[10px] font-semibold leading-[13px] text-gray-900">More</span>
+          <button type="button" onClick={() => navigate("/categories")} aria-label="More categories" className="relative h-[5.1rem] w-[7.4rem] shrink-0 overflow-hidden rounded-xl bg-[#dfe8f1] text-[#172b4d] shadow-sm ring-1 ring-[#dbe4ee]">
+            <span className="flex h-full items-center justify-center"><UtilityIcon type="grid" /></span>
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172b4d]/85 to-transparent px-2 pb-1.5 pt-5 text-[10px] font-bold text-white">More</span>
           </button>
         </div>
       </section>
 
       {dealProducts.length ? (
-        <section className="-mx-3 mt-5 rounded-2xl bg-[#111b30] px-3 py-3.5 text-white shadow-[0_10px_28px_rgba(17,27,48,0.18)]">
+        <section className="-mx-3 mt-4 rounded-2xl bg-gradient-to-br from-[#f7f9fc] via-[#eef3f8] to-[#e6edf5] px-3 py-3.5 text-[#172b4d] shadow-[0_10px_28px_rgba(30,58,92,0.10)] ring-1 ring-[#dce5ef]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="flex items-center gap-1.5 text-lg font-extrabold text-[#ff7a1a]">
+              <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="flex items-center gap-1.5 text-lg font-extrabold text-[#f36a0a]">
                 <UtilityIcon type="bolt" />Flash Sale
               </button>
-              <p className="mt-0.5 text-[11px] text-white/70">Limited-time deals</p>
+              <p className="mt-0.5 text-[11px] text-[#61718a]">Limited-time deals</p>
             </div>
             <div className="flex shrink-0 items-center">
               {dealDeadline ? <FlashCountdown deadline={dealDeadline} size="sm" /> : null}
@@ -788,16 +787,18 @@ const MobileHome = ({
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {discoveryProducts.slice(0, 4).map((product, index) => (
-            <MobileProductCard key={`mobile-reco-${index}-${product._id || product.name}`} product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
+            <div className="w-[42vw] max-w-[11rem] shrink-0 snap-start" key={`mobile-reco-${index}-${product._id || product.name}`}>
+              <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
+            </div>
           ))}
         </div>
       </section>
 
       <section className="mt-6">
         <SectionHeader title="Top Categories" onViewAll={() => navigate("/all-products")} />
-        <div className="-mx-3 flex gap-1.5 overflow-hidden px-3 pb-1">
+        <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categoryTiles.map((tile) => (
             <MobileTopCategory key={tile.label} label={tile.label} category={tile.category} imageUrl={tile.imageUrl} icon={tile.icon} products={sortedProducts} navigate={navigate} />
           ))}
@@ -1528,16 +1529,16 @@ const FlashCountdown = ({ deadline, size = "md" }) => {
     ];
 
     return (
-      <div className="inline-flex items-center gap-1 rounded-full bg-[#f36a0a] px-2 py-1.5 text-white shadow-[0_5px_15px_rgba(243,106,10,0.28)]">
+      <div className="inline-flex items-center gap-1 rounded-lg border border-[#d6e0eb] bg-white px-2 py-1.5 text-[#172b4d] shadow-sm">
         <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
           <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
-        <span className="whitespace-nowrap pr-0.5 text-[9px] font-bold">Ends in:</span>
+        <span className="whitespace-nowrap pr-0.5 text-[9px] font-bold text-[#63748b]">Ends in</span>
         {smallUnits.map(([value, label], index) => (
           <span key={label} className="flex items-center gap-1">
-            {index > 0 ? <span className="text-[10px] font-black text-white/80">:</span> : null}
-            <span className="flip-card flip-card-sm text-[11px] font-extrabold">
+            {index > 0 ? <span className="text-[10px] font-black text-[#9aa8b9]">:</span> : null}
+            <span className="flip-card flip-card-sm rounded-md bg-[#edf2f7] text-[11px] font-extrabold text-[#172b4d]">
               <span key={value} className="flip-digit">{value}</span>
             </span>
           </span>
