@@ -15,12 +15,13 @@ import { buildCategoryHref, homeCategoryValues } from "@/lib/marketplaceCategori
 const Icon = ({ type, className = "h-4 w-4" }) => {
   const paths = {
     // Section headers
-    service: "M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4.5 20.5l1.4-4.6A7.5 7.5 0 1 1 20 12.5ZM9 12.5h.01M12 12.5h.01M15 12.5h.01",
-    company: "M4 21V6l7-3v18M11 21h9V10h-9M7 9h.01M7 13h.01M7 17h.01M15 13h.01M15 17h.01",
+    service: "M4 13v-1a8 8 0 0 1 16 0v1m0 0v4a2 2 0 0 1-2 2h-2v-7h4ZM4 13v6h4v-7H6a2 2 0 0 0-2 2Zm4 6a4 4 0 0 0 4 3h1",
+    company: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-9.2V16m0-7.8h.01",
     account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
     vendor: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
     categories: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
     payment: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
+    mail: "M3.5 6.5h17v11h-17zM4 7l8 6 8-6",
 
     // Customer service
     help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-1.6-11.2a1.7 1.7 0 1 1 2.4 1.5c-.5.3-.8.8-.8 1.4v.6m0 2.7h.01",
@@ -63,8 +64,8 @@ const Icon = ({ type, className = "h-4 w-4" }) => {
 
     // Trust strip
     secure: "M12 3l7 3v5c0 4.5-3.2 8.8-7 10-3.8-1.2-7-5.5-7-10V6l7-3Zm-2.6 8.6 2 2 3.8-4",
-    fastDelivery: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-8V9.6M9.5 2.5h5M19 4.6 20.4 6",
-    quality: "M12 4.2 14.4 9l5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3L4.3 9.8 9.6 9 12 4.2Z",
+    fastDelivery: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Zm10 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z",
+    quality: "M12 3.5 14.2 6l3.3.2.2 3.3L20 12l-2.3 2.5-.2 3.3-3.3.2L12 20.5 9.8 18l-3.3-.2-.2-3.3L4 12l2.3-2.5.2-3.3L9.8 6 12 3.5Zm-2.4 8.7 1.6 1.6 3.4-3.7",
     support: "M4 13a8 8 0 0 1 16 0m0 0v3a2 2 0 0 1-2 2h-1v-5h3ZM4 13v5h3v-5H4Z",
 
     chevron: "m6 9 6 6 6-6",
@@ -113,11 +114,11 @@ const footerColumns = [
     icon: "service",
     links: [
       ["Help Center", "/help", "help"],
+      ["Contact Us", "mailto:support@wilwa.ug", "contact"],
+      ["Returns & Refunds", "/legal#returns", "returns"],
+      ["Track Order", "/track-order", "track"],
       ["How to Buy", "/help/shopping", "buy"],
       ["Shipping & Delivery", "/legal#shipping", "shipping"],
-      ["Returns & Refunds", "/legal#returns", "returns"],
-      ["Contact Us", "mailto:support@wilwa.ug", "contact"],
-      ["Track Order", "/track-order", "track"],
     ],
   },
   {
@@ -126,10 +127,11 @@ const footerColumns = [
     links: [
       ["About Us", "/about", "about"],
       ["Careers", "/careers", "careers"],
+      ["Privacy Policy", "/legal#privacy", "terms"],
+      ["Terms of Service", "/legal#terms", "terms"],
       ["Press & Media", "/press", "press"],
       ["Affiliates", "/affiliates", "affiliates"],
       ["Shopping Guides", "/guides", "guides"],
-      ["Terms of Service", "/legal#terms", "terms"],
     ],
   },
   {
@@ -167,10 +169,10 @@ const footerColumns = [
 ];
 
 const trustPoints = [
-  { icon: "secure", title: "Secure Payment", detail: "100% secure payment" },
-  { icon: "fastDelivery", title: "Fast Delivery", detail: "Across Uganda" },
-  { icon: "quality", title: "Best Quality", detail: "Top quality products" },
-  { icon: "support", title: "24/7 Support", detail: "We're here to help" },
+  { icon: "secure", title: "Safe Checkout", detail: "Your details stay protected" },
+  { icon: "fastDelivery", title: "Reliable Delivery", detail: "Across Uganda" },
+  { icon: "support", title: "Customer Support", detail: "Here when you need us" },
+  { icon: "quality", title: "Trusted Sellers", detail: "Local businesses" },
 ];
 
 // Social profiles are intentionally hidden until official Wilwa accounts are
@@ -189,7 +191,7 @@ const BrandMark = () => (
     className="inline-flex shrink-0 items-center"
     aria-label="Wilwa home"
   >
-    <Image src={assets.logo_dark_theme} alt="Wilwa" width={132} height={40} className="h-9 w-auto object-contain" priority={false} />
+    <Image src={assets.logo_dark_theme} alt="Wilwa" width={220} height={68} className="h-8 w-auto object-contain sm:h-12 lg:h-14" priority={false} />
   </Link>
 );
 
@@ -208,21 +210,13 @@ const SocialIconRow = ({ className = "" }) => (
   </div>
 );
 
-// Only the methods actually accepted today. Card marks were removed because
-// showing Visa/Mastercard we cannot process misleads shoppers at checkout.
 const PaymentMarks = ({ className = "" }) => {
-  const marks = [
-    { key: "mtn", node: <span className="rounded-[3px] bg-[#FFCC00] px-1.5 py-1 text-[10px] font-black leading-none text-black">MTN</span> },
-    { key: "airtel", node: <span className="text-[12px] font-black lowercase tracking-tight text-[#E40000]">airtel</span> },
-  ];
-
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      {marks.map(({ key, node }) => (
-        <span key={key} className="flex h-9 min-w-[3.4rem] items-center justify-center rounded-md bg-white px-2.5 shadow-sm">
-          {node}
-        </span>
-      ))}
+    <div className={`flex items-center ${className}`}>
+      <span className="inline-flex h-9 items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 text-xs font-semibold text-slate-200">
+        <Icon type="payment" className="h-4 w-4 text-orange-500" />
+        Cash on delivery
+      </span>
     </div>
   );
 };
@@ -252,7 +246,7 @@ const NewsletterForm = ({ idPrefix = "" }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex overflow-hidden rounded-lg border border-white/10 bg-white/5">
+    <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-1 sm:mt-4 sm:gap-2">
       <label htmlFor={`${idPrefix}newsletter-email`} className="sr-only">Email address</label>
       <input
         id={`${idPrefix}newsletter-email`}
@@ -260,15 +254,16 @@ const NewsletterForm = ({ idPrefix = "" }) => {
         required
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="Enter your email"
-        className="min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-[13px] text-white outline-none placeholder:text-slate-500"
+        placeholder="Your email address"
+        className="h-8 min-w-0 rounded-full border border-slate-200 bg-white px-2 text-[9px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/15 sm:h-12 sm:px-4 sm:text-sm"
       />
       <button
         type="submit"
         disabled={submitting}
-        className="shrink-0 bg-orange-600 px-4 text-[13px] font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-70"
+        className="flex h-8 items-center justify-center gap-1 rounded-full bg-[#f36a0a] px-2 text-[10px] font-bold text-white shadow-[0_8px_18px_rgba(243,106,10,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1428] disabled:cursor-not-allowed disabled:opacity-70 sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"
       >
-        {submitting ? "..." : "Subscribe"}
+        {submitting ? "Subscribing..." : "Subscribe"}
+        {!submitting ? <Icon type="chevron" className="h-3 w-3 -rotate-90 sm:h-4 sm:w-4" /> : null}
       </button>
     </form>
   );
@@ -277,12 +272,12 @@ const NewsletterForm = ({ idPrefix = "" }) => {
 // items-start rather than items-center: the longer category names wrap on to a
 // second line in the narrow lg columns, and a centred icon would drift into the
 // gap between the two lines instead of sitting against the first word.
-const FooterLink = ({ href, icon, children }) => {
-  const className = "group inline-flex items-start gap-2 text-[13px] leading-5 text-slate-300 transition hover:text-white";
+const FooterLink = ({ href, children }) => {
+  const className = "group inline-flex min-w-0 items-center justify-between gap-1 py-0 text-[10px] leading-4 text-slate-300 transition hover:text-white sm:gap-2 sm:py-1 sm:text-sm sm:leading-5";
   const content = (
     <>
-      {icon ? <span className="mt-[2px] shrink-0 text-slate-500 transition group-hover:text-orange-500"><Icon type={icon} className="h-[15px] w-[15px]" /></span> : null}
       <span className="min-w-0">{children}</span>
+      <Icon type="chevron" className="h-3 w-3 shrink-0 -rotate-90 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-orange-400 sm:h-3.5 sm:w-3.5" />
     </>
   );
 
@@ -293,159 +288,128 @@ const FooterLink = ({ href, icon, children }) => {
   return <Link className={className} href={href}>{content}</Link>;
 };
 
-// Below lg the five link columns collapse into accordions. Six stacked lists
-// of six links each is otherwise an unusable amount of footer to scroll past.
-const FooterAccordion = ({ title, icon, open, onToggle, children }) => (
-  <div className="border-b border-white/10">
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      className="flex w-full items-center gap-3 py-3.5 text-left"
-    >
-      <span className="shrink-0 text-slate-400"><Icon type={icon} className="h-[18px] w-[18px]" /></span>
-      <span className="min-w-0 flex-1 text-[13.5px] font-semibold text-white">{title}</span>
-      <span className={`shrink-0 text-slate-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
-        <Icon type="chevron" className="h-4 w-4" />
-      </span>
-    </button>
-    {/* Grid-rows animates to the list's natural height without a max-height
-        guess that would clip the longer columns. */}
-    <div className={`grid transition-all duration-300 ease-snappy ${open ? "grid-rows-[1fr] pb-4 opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-      <div className="overflow-hidden">
-        <div className="pl-[30px]">{children}</div>
-      </div>
-    </div>
-  </div>
-);
-
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-  const [openSection, setOpenSection] = useState("");
-
-  const toggleSection = (key) => setOpenSection((current) => (current === key ? "" : key));
+  const primaryColumns = footerColumns.slice(0, 2);
+  const additionalColumns = [
+    ...primaryColumns.map((column) => ({ ...column, links: column.links.slice(4) })).filter((column) => column.links.length),
+    ...footerColumns.slice(2),
+  ];
 
   return (
-    /* Bottom padding clears the fixed mobile dock; tied to the dock's own height
-       variable so the copyright row can't slip back underneath it. */
-    <footer className="bg-[#0f172a] pb-[calc(var(--app-dock-h)+0.5rem)] text-slate-300 md:pb-0">
-      <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,3.2fr)_minmax(0,1.15fr)] lg:gap-10">
-          {/* Brand ------------------------------------------------------- */}
-          <div className="min-w-0">
-            {/* Socials sit beside the logo only from sm to lg. On a 320px
-                phone the mark plus four 36px buttons overflows the row, and
-                the desktop column is too narrow for them side by side. */}
-            <div className="flex items-start justify-between gap-4">
-              <BrandMark />
-              <SocialIconRow className="hidden sm:flex lg:hidden" />
-            </div>
-            <p className="mt-4 max-w-sm text-[13px] leading-6 text-slate-400">
-              Uganda&apos;s marketplace for everyday essentials. Shop top brands with convenience and trust.
+    <>
+    <footer className="relative isolate mx-3 mb-3 overflow-hidden rounded-[1.75rem] bg-[#091326] text-slate-300 shadow-[0_18px_55px_rgba(7,18,38,0.18)] md:mx-0 md:mb-0 md:rounded-none md:rounded-t-[2rem] md:pb-0">
+      <div className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full bg-orange-600/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-40 -left-20 h-72 w-72 rounded-full bg-orange-500/10 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-80 rotate-[-14deg] rounded-[55%] border-b-[22px] border-orange-500/75 opacity-80" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-32 -left-20 h-52 w-72 rotate-[12deg] rounded-[55%] border-t-[22px] border-orange-500/45 opacity-80" aria-hidden="true" />
+
+      <div className="relative mx-auto max-w-[1280px] px-4 pb-2 pt-4 sm:px-7 sm:pt-7 md:px-8 md:pb-0 lg:px-12 lg:pt-9">
+        <div className="flex flex-col gap-2 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-6">
+          <div>
+            <BrandMark />
+            <p className="mt-1 max-w-md text-[11px] leading-4 text-slate-300 sm:mt-3 sm:text-base sm:leading-6">
+              Your trusted destination for shopping in Uganda.
             </p>
-            <SocialIconRow className="mt-5 flex sm:hidden lg:flex" />
+            <span className="mt-2 block h-1 w-12 rounded-full bg-[#f36a0a] sm:mt-3 sm:w-16" />
           </div>
+          {socialLinks.length ? <SocialIconRow className="sm:pr-1" /> : null}
+        </div>
 
-          {/* Link columns ------------------------------------------------- */}
-          <div className="min-w-0">
-            <div className="hidden lg:grid lg:grid-cols-5 lg:gap-6">
-              {footerColumns.map((column) => (
-                <div key={column.title} className="min-w-0">
-                  <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white">{column.title}</h2>
-                  <ul className="mt-4 space-y-2.5">
-                    {column.links.map(([label, href, icon]) => (
-                      <li key={label} className="min-w-0">
-                        <FooterLink href={href} icon={icon}>{label}</FooterLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid border-t border-white/10 sm:grid-cols-2 sm:gap-x-8 lg:hidden">
-              {footerColumns.map((column) => (
-                <FooterAccordion
-                  key={column.title}
-                  title={column.title}
-                  icon={column.icon}
-                  open={openSection === column.title}
-                  onToggle={() => toggleSection(column.title)}
-                >
-                  <ul className="space-y-2.5">
-                    {column.links.map(([label, href, icon]) => (
-                      <li key={label} className="min-w-0">
-                        <FooterLink href={href} icon={icon}>{label}</FooterLink>
-                      </li>
-                    ))}
-                  </ul>
-                </FooterAccordion>
-              ))}
-
-              <FooterAccordion
-                title="Payment Methods"
-                icon="payment"
-                open={openSection === "Payment Methods"}
-                onToggle={() => toggleSection("Payment Methods")}
-              >
-                <PaymentMarks />
-              </FooterAccordion>
-            </div>
-          </div>
-
-          {/* Newsletter + payment ----------------------------------------- */}
-          <div className="min-w-0">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-white">Newsletter</h2>
-            <p className="mt-3 text-[13px] leading-6 text-slate-400">
-              Subscribe to get updates on new arrivals and exclusive offers.
-            </p>
-            <div className="mt-4">
-              <NewsletterForm />
-            </div>
-
-            <div className="mt-7 hidden lg:block">
-              <h2 className="inline-block border-b-2 border-orange-500 pb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">
-                Payment Methods
+        <div className="grid grid-cols-[1fr_1fr_1.15fr] gap-2 py-4 sm:gap-4 sm:py-6 md:gap-8 lg:py-8">
+          {primaryColumns.map((column) => (
+            <section key={column.title} className={`min-w-0 ${column.title === "Company" ? "border-l border-white/15 pl-2 sm:pl-4 md:pl-7" : ""}`}>
+              <h2 className="flex items-center gap-1.5 text-[10px] font-bold leading-tight text-white sm:gap-3 sm:text-base">
+                <Icon type={column.icon} className="h-4 w-4 shrink-0 text-[#f36a0a] sm:h-7 sm:w-7" />
+                {column.title}
               </h2>
-              <PaymentMarks className="mt-3" />
-            </div>
+              <ul className="mt-2 space-y-0 sm:mt-4 sm:space-y-2">
+                {column.links.slice(0, 4).map(([label, href]) => (
+                  <li key={label} className="min-w-0">
+                    <FooterLink href={href}>{label}</FooterLink>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          <section className="min-w-0 border-l border-white/15 pl-2 sm:pl-4 md:pl-8">
+            <h2 className="flex items-center gap-1.5 text-[10px] font-bold leading-tight text-white sm:gap-3 sm:text-base">
+              <Icon type="mail" className="h-4 w-4 shrink-0 text-[#f36a0a] sm:h-7 sm:w-7" />
+              Newsletter
+            </h2>
+            <p className="mt-1 max-w-sm text-[9px] leading-3 text-slate-300 sm:mt-3 sm:text-sm sm:leading-5">
+              Get the latest deals and updates from Wilwa.
+            </p>
+            <NewsletterForm idPrefix="footer-" />
+          </section>
+        </div>
+
+        <details className="group border-t border-white/10 py-2 md:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2 text-xs font-semibold text-slate-200 marker:hidden">
+            More from Wilwa
+            <Icon type="chevron" className="h-4 w-4 text-orange-400 transition-transform duration-200 group-open:rotate-180" />
+          </summary>
+          <div className="grid grid-cols-2 gap-4 pb-3 pt-1">
+            {additionalColumns.map((column) => (
+              <section key={column.title} className="min-w-0">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.12em] text-white">{column.title}</h3>
+                <ul className="mt-1 space-y-0">
+                  {column.links.map(([label, href]) => (
+                    <li key={label}><FooterLink href={href}>{label}</FooterLink></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </details>
+
+        <div className="hidden grid-cols-3 gap-7 border-t border-white/10 py-6 md:grid">
+            {additionalColumns.map((column) => (
+              <section key={column.title} className="min-w-0">
+                <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-white sm:text-sm">{column.title}</h3>
+                <ul className="mt-2 space-y-1">
+                  {column.links.map(([label, href]) => (
+                    <li key={label}><FooterLink href={href}>{label}</FooterLink></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-white/[0.035] px-2 py-3 sm:rounded-2xl sm:px-5 sm:py-5">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 sm:gap-4">
+            {trustPoints.map((point, index) => (
+              <div key={point.title} className={`flex min-w-0 items-center gap-1 sm:gap-3 ${index ? "sm:border-l sm:border-white/15 sm:pl-4" : ""}`}>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center text-[#f36a0a] sm:h-10 sm:w-10">
+                  <Icon type={point.icon} className="h-5 w-5 sm:h-8 sm:w-8" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[9px] font-semibold text-white sm:text-xs">{point.title}</span>
+                  <span className="block truncate text-[8px] text-slate-400 sm:text-[11px]">{point.detail}</span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      {/* Trust strip + legal ---------------------------------------------- */}
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-[1500px] px-5 py-6 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
-            <div className="grid grid-cols-2 gap-x-5 gap-y-5 lg:grid-cols-4">
-              {trustPoints.map((point) => (
-                <div key={point.title} className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-orange-500">
-                    <Icon type={point.icon} className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[12.5px] font-semibold text-white">{point.title}</span>
-                    <span className="block truncate text-[11px] text-slate-400">{point.detail}</span>
-                  </span>
-                </div>
+        <div className="flex flex-col items-center gap-2 py-3 text-center sm:flex-row sm:justify-between sm:gap-3 sm:py-6">
+          <span className="hidden h-px flex-1 bg-white/20 sm:block" aria-hidden="true" />
+          <div className="text-[10px] text-slate-400 sm:text-xs">
+            <p>&copy; {currentYear} Wilwa. All rights reserved.</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 sm:justify-start">
+              {legalLinks.map(([label, href]) => (
+                <Link key={label} href={href} className="transition hover:text-white">{label}</Link>
               ))}
             </div>
-
-            <div className="text-[12px] text-slate-400 lg:text-right">
-              <p>&copy; {currentYear} Wilwa. All rights reserved.</p>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 lg:justify-end">
-                {legalLinks.map(([label, href], index) => (
-                  <React.Fragment key={label}>
-                    {index > 0 ? <span className="text-white/20" aria-hidden="true">|</span> : null}
-                    <Link href={href} className="transition hover:text-white">{label}</Link>
-                  </React.Fragment>
-                ))}
-              </div>
-            </div>
           </div>
+          <span className="hidden h-px flex-1 bg-white/20 sm:block" aria-hidden="true" />
+          <PaymentMarks className="justify-center" />
         </div>
       </div>
     </footer>
+    <div className="h-[calc(var(--app-dock-h)+0.75rem)] md:hidden" aria-hidden="true" />
+    </>
   );
 };
 

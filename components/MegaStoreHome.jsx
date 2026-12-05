@@ -9,7 +9,7 @@ import CategoryLineIcon from "@/components/CategoryLineIcon";
 import CategoryMegaMenu from "@/components/CategoryMegaMenu";
 import Skeleton from "@/components/Skeleton";
 import { resolveSiteContent } from "@/lib/defaultSiteContent";
-import { buildTopCategoryRail, categoryMatchesSelection, homeTopRailDefaults, TOP_RAIL_PARENT } from "@/lib/marketplaceCategories";
+import { buildTopCategoryRail, categoryMatchesSelection, TOP_RAIL_PARENT } from "@/lib/marketplaceCategories";
 import { getProductActivitySnapshot, sortProductsForLiveShowcase } from "@/lib/liveCommerce";
 import { getProductStockSnapshot } from "@/lib/productStock";
 import { getRecentlyViewedIds } from "@/lib/recentlyViewed";
@@ -160,12 +160,6 @@ const useImageLoadState = (src) => {
 
   useEffect(() => {
     setLoaded(false);
-
-    const revealTimer = window.setTimeout(() => {
-      setLoaded(true);
-    }, 250);
-
-    return () => window.clearTimeout(revealTimer);
   }, [src]);
 
   return [loaded, setLoaded];
@@ -269,10 +263,13 @@ const Price = ({ product, className = "" }) => {
 };
 
 const SectionHeader = ({ title, onViewAll }) => (
-  <div className="mb-4 flex items-center justify-between">
-    <h2 className="text-xl font-extrabold text-gray-950">{title}</h2>
-    <button type="button" onClick={onViewAll} className="text-sm font-bold text-orange-600">
-      View all -&gt;
+  <div className="mb-3 flex items-center justify-between gap-3">
+    <h2 className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight text-[#111827]">
+      <span className="h-5 w-1 shrink-0 rounded-full bg-[#f36a0a]" aria-hidden="true" />
+      <span className="truncate">{title}</span>
+    </h2>
+    <button type="button" onClick={onViewAll} className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#f36a0a]">
+      View all <ChevronRight />
     </button>
   </div>
 );
@@ -389,7 +386,7 @@ const HeroImageSlider = ({ slides, currentIndex, onSelect, navigate, className =
       </div>
 
       {safeSlides.length > 1 ? (
-        <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/90 px-2.5 py-1.5 shadow-sm backdrop-blur-sm sm:gap-1.5">
+        <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 sm:gap-2">
           {safeSlides.map((slide, index) => (
             <button
               key={slide._id || index}
@@ -398,7 +395,7 @@ const HeroImageSlider = ({ slides, currentIndex, onSelect, navigate, className =
                 event.stopPropagation();
                 onSelect(index);
               }}
-              className={`h-1.5 rounded-full transition-all ${currentIndex === index ? "w-4 bg-orange-600" : "w-1.5 bg-gray-300"}`}
+              className={`h-1.5 rounded-full transition-all ${currentIndex === index ? "w-4 bg-orange-600" : "w-1.5 bg-white/90 shadow-sm"}`}
               aria-label={`Show offer ${index + 1}`}
             />
           ))}
@@ -442,9 +439,9 @@ const MobileRoundCategory = ({ label, category, icon, imageUrl, navigate }) => {
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="flex min-w-0 flex-col items-center gap-1.5 text-center"
+      className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center"
     >
-      <span className="flex h-[3.35rem] w-[3.35rem] items-center justify-center overflow-hidden rounded-full bg-[#fff7f2] text-2xl shadow-sm ring-[3px] ring-white outline outline-1 outline-gray-100">
+      <span className="flex h-11 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#fff5ee] text-2xl ring-1 ring-orange-100/80">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt={label} className="h-full w-full object-contain p-1.5" loading="eager" fetchPriority="high" decoding="async" />
@@ -454,12 +451,12 @@ const MobileRoundCategory = ({ label, category, icon, imageUrl, navigate }) => {
           <CategoryLineIcon category={category} className="h-5 w-5 text-gray-700" />
         )}
       </span>
-      <span className="line-clamp-2 min-h-7 text-[10px] font-bold leading-[14px] text-gray-950">{label}</span>
+      <span className="line-clamp-2 min-h-7 px-0.5 text-[10px] font-semibold leading-[13px] text-gray-900">{label}</span>
     </button>
   );
 };
 
-const MobileBrandDisplay = ({ brands = [], showcases = [], navigate }) => {
+const MobileBrandDisplay = ({ brands = [], showcases = [], navigate, title = "Popular Brands" }) => {
   const brandItems = [
     ...brands
       .filter((brand) => brand?.name && brand.isActive !== false)
@@ -486,7 +483,8 @@ const MobileBrandDisplay = ({ brands = [], showcases = [], navigate }) => {
   if (!uniqueBrands.length) return null;
 
   return (
-    <section className="mt-4 overflow-hidden rounded-2xl bg-white px-2.5 py-2 shadow-sm ring-1 ring-gray-100">
+    <section className="mt-5 overflow-hidden rounded-2xl bg-white px-2.5 py-2 shadow-sm ring-1 ring-gray-100">
+      <h2 className="mb-1 text-[13px] font-extrabold text-gray-950">{title}</h2>
       {/* Sized so four logos plus a sliver of the fifth land inside a 360px
           viewport. The peek is what tells the shopper the row scrolls. */}
       <div className="scrollbar-none flex items-center gap-2.5 overflow-x-auto">
@@ -522,12 +520,12 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="flex h-[6.7rem] min-w-0 flex-col items-center justify-center rounded-xl bg-white px-2 py-3 text-center shadow-sm ring-1 ring-gray-100"
+      className="flex h-[6.7rem] w-[calc((100vw-3.75rem)/6)] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl bg-white px-1.5 py-2 text-center shadow-[0_5px_16px_rgba(15,23,42,0.07)] ring-1 ring-gray-100"
     >
-      <span className="relative flex h-12 w-full items-center justify-center">
+      <span className="relative flex h-12 w-full items-center justify-center rounded-lg bg-[#fff5ee]">
         {imageUrl ? (
           // Admin-uploaded PNG icon (set from Admin -> Categories -> Top Categories)
-          <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="lazy" fetchPriority="low" decoding="async" />
+          <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
         ) : product ? (
           <ProductImage product={product} alt={label} width={86} height={62} className="h-full w-full object-contain" />
         ) : icon ? (
@@ -541,7 +539,7 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
           </span>
         ) : null}
       </span>
-      <span className="mt-2 line-clamp-1 text-[12px] font-bold text-gray-950">{label}</span>
+      <span className="mt-2 line-clamp-2 text-[10px] font-bold leading-3 text-gray-950">{label}</span>
     </button>
   );
 };
@@ -558,10 +556,8 @@ const FLASH_CARD_BACKGROUNDS = [
 const getFlashCardBackground = (index = 0) => FLASH_CARD_BACKGROUNDS[index % FLASH_CARD_BACKGROUNDS.length];
 
 const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, cardIndex = 0 }) => {
-  const activity = getProductActivitySnapshot(product);
   const originalPrice = getPriceValue(product.price);
   const offerPrice = getPriceValue(product.offerPrice || product.price);
-  const stockSnapshot = getProductStockSnapshot(product);
   const [liked, setLiked] = useState(Boolean(product.likedByCurrentUser));
 
   useEffect(() => {
@@ -583,42 +579,27 @@ const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, tog
       onClick={() => navigate(`/product/${product._id}`)}
       onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
       onFocus={() => prefetchRoute(`/product/${product._id}`)}
-      className={`relative isolate w-[8.5rem] shrink-0 rounded-xl p-2 text-left shadow-md interactive-lift ${getFlashCardBackground(cardIndex)}`}
+      className="relative isolate w-[calc((100vw-3.5rem)/4)] max-w-[10rem] shrink-0 rounded-lg bg-white p-1 text-left text-gray-950 shadow-[0_5px_16px_rgba(0,0,0,0.16)] ring-1 ring-white/10 interactive-lift"
     >
-      {getDisplayDiscountPercent(product) ? <span className="absolute left-2 top-2 z-20 rounded-md bg-gray-950/80 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-sm">
+      {getDisplayDiscountPercent(product) ? <span className="absolute left-2 top-2 z-20 rounded-md bg-[#f36a0a] px-1.5 py-0.5 text-[10px] font-bold text-white">
         -{getDisplayDiscountPercent(product)}%
       </span> : null}
       <span onClick={likeProduct} className={`absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm ${liked ? "text-red-600" : "text-gray-500"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className="relative z-0 flex aspect-square items-center justify-center rounded-lg bg-white/75 p-1 shadow-inner backdrop-blur-sm">
+      <span className="relative z-0 flex aspect-[1.45/1] items-center justify-center rounded-lg bg-[#fff7f2] p-1">
         <ProductImage product={product} alt={product.name} width={150} height={150} className="h-full w-full object-contain" />
       </span>
-      <span className="mt-2 line-clamp-2 min-h-[2rem] text-[12px] font-semibold leading-4 text-gray-950">{product.name}</span>
-      <span className="mt-1 block text-[11px] font-medium text-gray-700/80">{activity.localTrend}</span>
-      <span className="mt-1 block text-sm font-extrabold text-gray-950">{formatCurrency(offerPrice)}</span>
-      {originalPrice > offerPrice ? <span className="text-[11px] text-gray-700/60 line-through">{formatCurrency(originalPrice)}</span> : null}
-      {stockSnapshot.hasTrackedStock ? (
-        <div className="mt-2 space-y-1">
-          <span className="block h-1.5 overflow-hidden rounded-full bg-black/10">
-            <span
-              className={`block h-full rounded-full ${stockSnapshot.status === "low" ? "bg-rose-600" : "bg-gray-900/70"}`}
-              style={{ width: `${stockSnapshot.status === "out" ? 0 : stockSnapshot.status === "low" ? 28 : 62}%` }}
-            />
-          </span>
-          <span className="block text-[10px] font-medium text-gray-800/70">{stockSnapshot.label}</span>
-        </div>
-      ) : null}
+      <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950">{product.name}</span>
+      <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#f36a0a]">{formatCurrency(offerPrice)}</span>
+      {originalPrice > offerPrice ? <span className="block truncate text-[9px] text-gray-500 line-through">{formatCurrency(originalPrice)}</span> : null}
     </button>
   );
 };
 
-const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike }) => {
-  const activity = getProductActivitySnapshot(product);
+const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, compact = false }) => {
   const originalPrice = getPriceValue(product.price);
   const offerPrice = getPriceValue(product.offerPrice || product.price);
-  const stockSnapshot = getProductStockSnapshot(product);
-  const soldCount = Math.max(0, Number(product.soldCount) || 0);
   const [liked, setLiked] = useState(Boolean(product.likedByCurrentUser));
 
   useEffect(() => {
@@ -640,37 +621,19 @@ const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, t
       onClick={() => navigate(`/product/${product._id}`)}
       onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
       onFocus={() => prefetchRoute(`/product/${product._id}`)}
-      className="relative isolate rounded-lg border border-gray-200 bg-white p-2 text-left shadow-sm"
+      className={`relative isolate flex h-full min-w-0 flex-col border border-orange-100/80 bg-white text-left shadow-[0_5px_16px_rgba(15,23,42,0.08)] transition active:scale-[0.99] ${compact ? "rounded-lg p-1" : "rounded-xl p-1.5 sm:p-2"}`}
     >
-      <span className={`absolute left-2 top-2 z-20 rounded px-2 py-1 text-[10px] font-bold text-white ${getDisplayDiscountPercent(product) ? "bg-rose-500" : "bg-green-500"}`}>
-        {getDisplayDiscountPercent(product) ? `-${getDisplayDiscountPercent(product)}%` : "NEW"}
-      </span>
-      <span onClick={likeProduct} className={`absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm ${liked ? "text-red-600" : "text-gray-400"}`}>
+      <span onClick={likeProduct} className={`absolute right-1.5 top-1.5 z-20 flex items-center justify-center rounded-full bg-white/95 shadow-sm ${compact ? "h-5 w-5" : "h-6 w-6"} ${liked ? "text-red-600" : "text-gray-400"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className="relative z-0 flex aspect-[1.12/1] items-center justify-center rounded-md bg-gray-50">
-        <ProductImage product={product} alt={product.name} width={190} height={170} className="h-full w-full object-contain p-2" />
+      <span className={`relative z-0 flex items-center justify-center rounded-lg bg-[#fff7f2] ${compact ? "aspect-square" : "aspect-[1.5/1]"}`}>
+        <ProductImage product={product} alt={product.name} width={190} height={170} className="h-full w-full object-contain p-1.5" />
       </span>
-      <span className="mt-2 line-clamp-2 min-h-[2rem] text-[12px] font-semibold leading-4 text-gray-950">{product.name}</span>
-      <span className="mt-1 flex items-center gap-1 text-[11px] text-gray-500">
-        {Array.isArray(product.reviews) && product.reviews.length > 0 ? <><span className="text-orange-500">★</span>{activity.hasRating ? activity.displayRating.toFixed(1) : "New"} · </> : null}{soldCount > 0 ? `${soldCount} sold` : Array.isArray(product.reviews) && product.reviews.length > 0 ? "Fresh" : "No reviews yet"}
+      {!compact ? <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950 sm:text-xs">{product.name}</span> : null}
+      <span className="mt-auto flex min-w-0 flex-wrap items-baseline gap-x-1 pt-1.5">
+        <span className={`truncate font-extrabold text-[#f36a0a] ${compact ? "text-[9px]" : "text-[11px] sm:text-sm"}`}>{formatCurrency(offerPrice)}</span>
+        {!compact && originalPrice > offerPrice ? <span className="truncate text-[9px] text-gray-400 line-through">{formatCurrency(originalPrice)}</span> : null}
       </span>
-      {(product.publicLocation?.displayName || product.sellerLocation || product.location) ? <span className="mt-1 flex min-w-0 items-center gap-1 truncate text-[10px] font-medium text-gray-500"><svg className="h-3 w-3 shrink-0 text-orange-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5.1-8 11-8 11S4 15.1 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8"/></svg><span className="truncate">{product.publicLocation?.displayName || product.sellerLocation || product.location}</span></span> : null}
-      <span className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-extrabold text-gray-950">{formatCurrency(offerPrice)}</span>
-        {originalPrice > offerPrice ? <span className="text-[10px] text-rose-300 line-through">{formatCurrency(originalPrice)}</span> : null}
-      </span>
-      {stockSnapshot.hasTrackedStock ? (
-        <div className="mt-2 space-y-1">
-          <span className="block h-1.5 overflow-hidden rounded-full bg-gray-100">
-            <span
-              className={`block h-full rounded-full ${stockSnapshot.status === "low" ? "bg-rose-500" : "bg-orange-600"}`}
-              style={{ width: `${stockSnapshot.status === "out" ? 0 : stockSnapshot.status === "low" ? 28 : 62}%` }}
-            />
-          </span>
-          <span className="block text-[10px] font-medium text-gray-500">{stockSnapshot.label}</span>
-        </div>
-      ) : null}
     </button>
   );
 };
@@ -690,8 +653,7 @@ const MobileHome = ({
   storeCards,
   storeLoadMoreRef,
   dealDeadline = 0,
-  homeCategoryRail = [],
-  topRailTiles = [],
+  categoryTiles = [],
   recentlyViewedProducts = [],
   brands = [],
   brandShowcases = [],
@@ -728,7 +690,27 @@ const MobileHome = ({
   // Endless product feed under the stores: 10 more items stream in each time
   // the sentinel scrolls near the viewport.
   const [feedCount, setFeedCount] = useState(10);
+  const [activeProductTab, setActiveProductTab] = useState("bestsellers");
   const feedLoadMoreRef = useRef(null);
+  const discoveryProducts = useMemo(() => {
+    const sorted = [...recommendedProducts];
+    if (activeProductTab === "newest") {
+      sorted.sort((a, b) => (Number(b.date) || 0) - (Number(a.date) || 0));
+    } else if (activeProductTab === "rating") {
+      sorted.sort((a, b) => {
+        const left = getProductActivitySnapshot(a);
+        const right = getProductActivitySnapshot(b);
+        return Number(right.hasRating) - Number(left.hasRating)
+          || right.displayRating - left.displayRating
+          || (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0);
+      });
+    } else if (activeProductTab === "popular") {
+      sorted.sort((a, b) => (Number(b.likesCount) || 0) - (Number(a.likesCount) || 0));
+    } else {
+      sorted.sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0));
+    }
+    return sorted;
+  }, [activeProductTab, recommendedProducts]);
 
   useEffect(() => {
     const node = feedLoadMoreRef.current;
@@ -745,7 +727,7 @@ const MobileHome = ({
   }, [sortedProducts.length, feedCount]);
 
   return (
-    <main className="bg-[#fbfbfb] px-3 pb-6 pt-3 md:hidden">
+    <main className="bg-[#fffdfb] px-3 pb-6 pt-3 md:hidden">
       {heroSlides.length ? (
         <HeroImageSlider
           slides={heroSlides}
@@ -753,36 +735,35 @@ const MobileHome = ({
           onSelect={setActiveHeroIndex}
           navigate={navigate}
           priority
-          className="aspect-[2.08/1] rounded-[1.35rem] bg-gray-100 shadow-sm"
+          className="aspect-[2.9/1] rounded-[1.35rem] bg-gray-100 shadow-[0_10px_28px_rgba(15,23,42,0.1)]"
         />
       ) : (
-        <PromoPlaceholder navigate={navigate} className="aspect-[2.08/1] w-full rounded-[1.35rem] shadow-sm" />
+        <PromoPlaceholder navigate={navigate} className="aspect-[2.9/1] w-full rounded-[1.35rem] shadow-sm" />
       )}
 
-      <section className="mt-4 grid grid-cols-5 gap-x-2 gap-y-3">
-        {homeCategoryRail.slice(0, 9).map((category) => (
-          <MobileRoundCategory key={category.value} label={category.label} category={category.value} icon={category.icon} imageUrl={category.imageUrl} navigate={navigate} />
-        ))}
-        <button type="button" onClick={() => navigate("/categories")} className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <span className="flex h-[3.35rem] w-[3.35rem] items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm"><UtilityIcon type="grid" /></span>
-          <span className="line-clamp-2 min-h-7 text-[10px] font-bold leading-[14px] text-gray-950">More</span>
-        </button>
+      <section className="-mx-3 mt-3 overflow-x-auto px-3" aria-label="Shop by category">
+        <div className="flex justify-between gap-1.5 pb-1">
+          {categoryTiles.map((category) => (
+            <MobileRoundCategory key={category.value} label={category.label} category={category.value} icon={category.icon} imageUrl={category.imageUrl} navigate={navigate} />
+          ))}
+          <button type="button" onClick={() => navigate("/categories")} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
+            <span className="flex h-11 w-full items-center justify-center rounded-2xl bg-[#fff5ee] text-gray-700 ring-1 ring-orange-100/80"><UtilityIcon type="grid" /></span>
+            <span className="min-h-7 text-[10px] font-semibold leading-[13px] text-gray-900">More</span>
+          </button>
+        </div>
       </section>
 
-      <MobileBrandDisplay brands={brands} showcases={brandShowcases} navigate={navigate} />
-
       {dealProducts.length ? (
-        <section className="-mx-3 mt-6 rounded-xl bg-gradient-to-br from-orange-100/90 via-rose-100/75 to-amber-50 px-3 py-3.5">
+        <section className="-mx-3 mt-5 rounded-2xl bg-[#111b30] px-3 py-3.5 text-white shadow-[0_10px_28px_rgba(17,27,48,0.18)]">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-base font-extrabold text-gray-950">Flash Sale</h2>
-              <p className="mt-0.5 text-[10px] text-gray-500">Limited-time deals</p>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1.5">
-              {dealDeadline ? <FlashCountdown deadline={dealDeadline} size="sm" /> : null}
-              <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="text-[11px] font-bold text-orange-600">
-                View all -&gt;
+              <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="flex items-center gap-1.5 text-lg font-extrabold text-[#ff7a1a]">
+                <UtilityIcon type="bolt" />Flash Sale
               </button>
+              <p className="mt-0.5 text-[11px] text-white/70">Limited-time deals</p>
+            </div>
+            <div className="flex shrink-0 items-center">
+              {dealDeadline ? <FlashCountdown deadline={dealDeadline} size="sm" /> : null}
             </div>
           </div>
           <div className="-mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1">
@@ -793,62 +774,47 @@ const MobileHome = ({
         </section>
       ) : null}
 
-      <section className="mt-8">
-        <SectionHeader title="Today's For You!" onViewAll={() => navigate("/all-products")} />
-        <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+      <section className="mt-6">
+        <SectionHeader title="Today's For You" onViewAll={() => navigate("/all-products")} />
+        <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
           {[
-            ["Best Seller", "/all-products?sort=popular"],
-            ["New Arrivals", "/all-products?sort=newest"],
-            ["Top Rated", "/all-products?sort=rating"],
-            ["Special Discount", "/all-products?filter=flash"],
-          ].map(([item, href], index) => (
-            <button key={item} type="button" onClick={() => navigate(href)} className={`shrink-0 rounded-md border px-4 py-2 text-[12px] font-bold ${index === 0 ? "border-orange-600 bg-orange-600 text-white" : "border-gray-200 bg-white text-gray-950"}`}>
+            ["Bestsellers", "bestsellers"],
+            ["New Arrivals", "newest"],
+            ["Top Rated", "rating"],
+            ["Popular", "popular"],
+          ].map(([item, sortKey]) => (
+            <button key={item} type="button" onClick={() => setActiveProductTab(sortKey)} aria-pressed={activeProductTab === sortKey} className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold ${activeProductTab === sortKey ? "border-[#f36a0a] bg-[#f36a0a] text-white shadow-sm" : "border-orange-100 bg-[#fff8f3] text-gray-800"}`}>
               {item}
             </button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          {recommendedProducts.slice(0, 6).map((product, index) => (
+        <div className="grid grid-cols-4 gap-2">
+          {discoveryProducts.slice(0, 4).map((product, index) => (
             <MobileProductCard key={`mobile-reco-${index}-${product._id || product.name}`} product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
           ))}
         </div>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-6">
         <SectionHeader title="Top Categories" onViewAll={() => navigate("/all-products")} />
-        <div className="grid grid-cols-4 gap-3">
-          {topRailTiles.map((tile) => (
+        <div className="-mx-3 flex gap-1.5 overflow-hidden px-3 pb-1">
+          {categoryTiles.map((tile) => (
             <MobileTopCategory key={tile.label} label={tile.label} category={tile.category} imageUrl={tile.imageUrl} icon={tile.icon} products={sortedProducts} navigate={navigate} />
           ))}
-          <button type="button" onClick={() => navigate("/categories")} className="flex h-[6.7rem] flex-col items-center justify-center rounded-xl bg-white text-center shadow-sm ring-1 ring-gray-100">
-            <span className="text-gray-400"><UtilityIcon type="grid" /></span>
-            <span className="mt-2 text-[12px] font-bold text-gray-950">All Categories</span>
-          </button>
         </div>
       </section>
-
-      <ProductStripRail
-        title="Recently viewed"
-        products={recentlyViewedProducts}
-        navigate={navigate}
-        prefetchRoute={prefetchRoute}
-        formatCurrency={formatCurrency}
-        className="mt-8"
-      />
-
-      <BannerSlideshow banners={slideshowBanners} navigate={navigate} className="mt-6" />
 
       {hasRealPromo ? (
         <button
           type="button"
           onClick={() => navigate(promoHref)}
-          className="relative mt-6 block aspect-[2.08/1] w-full overflow-hidden rounded-lg bg-gray-100 shadow-sm"
+          className="relative mt-4 block aspect-[8/1] w-full overflow-hidden rounded-lg bg-gray-100 shadow-[0_8px_22px_rgba(15,23,42,0.1)]"
         >
           <ContentImage src={activePromo.imageUrl} alt={activePromo.title || "Promotion"} width={720} height={346} className="h-full w-full transition-opacity duration-500" />
         </button>
       ) : null}
 
-      {dealOfDay && dealOfDayActivity?.flashDealActive ? (
+      {!dealProducts.length && dealOfDay && dealOfDayActivity?.flashDealActive ? (
         <section
           onClick={() => navigate(`/product/${dealOfDay._id}`)}
           className="relative mt-6 h-44 cursor-pointer overflow-hidden rounded-lg bg-[#101923] text-white shadow-sm"
@@ -894,15 +860,15 @@ const MobileHome = ({
         </section>
       ) : null}
 
-      <section className="mt-8">
+      <section className="mt-6">
         <SectionHeader title="Best Selling Stores" onViewAll={() => navigate("/all-products?sort=popular")} />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap lg:gap-3">
+        <div className="scrollbar-none -mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-3">
           {topStoreCards.map((store) => (
             <button
               key={store.id}
               type="button"
               onClick={() => navigate(store.href)}
-              className="flex min-h-[4.25rem] min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-white p-2.5 text-left shadow-sm transition hover:border-orange-300 hover:shadow-md lg:w-[13rem] lg:flex-none"
+              className="flex min-h-[4.25rem] w-[17rem] shrink-0 snap-start items-center gap-2 rounded-xl border border-orange-100/80 bg-[#fffaf7] p-2.5 text-left shadow-sm transition hover:border-orange-300 hover:shadow-md sm:w-auto sm:min-w-0"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100">
                 {store.avatarUrl ? (
@@ -912,9 +878,15 @@ const MobileHome = ({
                 )}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[11px] font-extrabold text-gray-950 lg:text-[12px]">{store.name}</span>
-                <span className="mt-0.5 block truncate text-[10px] text-gray-500 lg:text-[11px]">{store.location}</span>
-                <span className="mt-0.5 block text-[10px] font-semibold text-orange-600 lg:text-[11px]">{store.productCount} products</span>
+                <span className="flex items-center gap-1">
+                  <span className="block truncate text-[12px] font-extrabold text-gray-950">{store.name}</span>
+                  {store.isVerified ? <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-blue-500 text-[9px] font-black text-white" aria-label="Verified seller">✓</span> : null}
+                </span>
+                <span className="mt-0.5 block truncate text-[11px] text-gray-500">
+                  {store.rating > 0 ? <><span className="text-orange-500">★</span> {store.rating.toFixed(1)}{store.reviewCount ? ` (${store.reviewCount} reviews)` : ""} · </> : null}
+                  {store.productCount} products
+                </span>
+                <span className="mt-0.5 block truncate text-[10px] text-gray-500">{store.location}</span>
               </span>
             </button>
           ))}
@@ -923,11 +895,13 @@ const MobileHome = ({
       </section>
 
       {sortedProducts.length ? (
-        <section className="mt-8">
+        <section className="mt-6">
           <SectionHeader title="More To Explore" onViewAll={() => navigate("/all-products")} />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="scrollbar-none -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
             {sortedProducts.slice(0, feedCount).map((product, index) => (
-              <MobileProductCard key={`feed-${index}-${product._id || product.name}`} product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
+              <div key={`feed-${index}-${product._id || product.name}`} className="w-[calc((100vw-4.5rem)/6)] max-w-[7rem] shrink-0">
+                <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} compact />
+              </div>
             ))}
           </div>
           {feedCount < sortedProducts.length ? (
@@ -937,6 +911,19 @@ const MobileHome = ({
           ) : null}
         </section>
       ) : null}
+
+      <MobileBrandDisplay brands={brands} showcases={brandShowcases} navigate={navigate} />
+
+      <ProductStripRail
+        title="Recently viewed"
+        products={recentlyViewedProducts}
+        navigate={navigate}
+        prefetchRoute={prefetchRoute}
+        formatCurrency={formatCurrency}
+        className="mt-6"
+      />
+
+      <BannerSlideshow banners={slideshowBanners} navigate={navigate} className="mt-6" />
     </main>
   );
 };
@@ -1533,12 +1520,23 @@ const FlashCountdown = ({ deadline, size = "md" }) => {
       ];
 
   if (size === "sm") {
+    const smallUnits = [
+      [padTime(timeLeft.days), "Days"],
+      [padTime(timeLeft.hours), "Hours"],
+      [padTime(timeLeft.minutes), "Minutes"],
+      [padTime(timeLeft.seconds), "Seconds"],
+    ];
+
     return (
-      <div className="inline-flex items-center gap-1 rounded-lg bg-gray-950/5 px-1.5 py-1">
-        <span className="pr-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-orange-700">Ends</span>
-        {units.map(([value, label], index) => (
+      <div className="inline-flex items-center gap-1 rounded-full bg-[#f36a0a] px-2 py-1.5 text-white shadow-[0_5px_15px_rgba(243,106,10,0.28)]">
+        <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span className="whitespace-nowrap pr-0.5 text-[9px] font-bold">Ends in:</span>
+        {smallUnits.map(([value, label], index) => (
           <span key={label} className="flex items-center gap-1">
-            {index > 0 ? <span className="text-[10px] font-black text-gray-400">:</span> : null}
+            {index > 0 ? <span className="text-[10px] font-black text-white/80">:</span> : null}
             <span className="flip-card flip-card-sm text-[11px] font-extrabold">
               <span key={value} className="flip-digit">{value}</span>
             </span>
@@ -1591,31 +1589,36 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
   // attach an uploaded PNG to any static category by creating a top-level
   // Category record of the same name with an image; it's merged in here.
   const homeCategoryRail = useMemo(() => buildTopCategoryRail(customTopCategories), [customTopCategories]);
-  // "Top Categories" quick-pick rail: static defaults (T-Shirt, Shoes, ...)
-  // merged with admin-managed records stored under the TOP_RAIL_PARENT
-  // sentinel. An uploaded PNG on a matching record replaces the tile image,
-  // and extra records become additional tiles.
   const topRailTiles = useMemo(() => {
-    const railRecords = (subcategoriesByParent?.get(TOP_RAIL_PARENT) || [])
-      .filter((record) => record.isActive !== false);
-    const recordsByName = new Map(railRecords.map((record) => [record.name, record]));
-    const usedNames = new Set();
-    const staticTiles = homeTopRailDefaults.map(({ label, category }) => {
-      const dbMatch = recordsByName.get(label);
-      if (dbMatch) usedNames.add(label);
-      return { label, category, imageUrl: dbMatch?.imageUrl || "", icon: dbMatch?.icon || "" };
+    const categoryByValue = new Map(homeCategoryRail.map((category) => [category.value, category]));
+    const normalizeName = (value) => String(value || "").trim().toLocaleLowerCase();
+    const configuredByName = new Map(
+      (subcategoriesByParent?.get(TOP_RAIL_PARENT) || [])
+        .filter((record) => record.isActive !== false)
+        .map((record) => [normalizeName(record.name), record])
+    );
+    return [
+      { value: "Fashion", label: "Fashion", imageNames: ["Fashion"] },
+      { value: "Beauty & Cosmetics", label: "Beauty", imageNames: ["Beauty", "Beauty & Cosmetics"] },
+      { value: "Computers & Electronics", label: "Electronics", imageNames: ["Electronics", "Computers & Electronics"] },
+      { value: "Home & Living", label: "Home & Living", imageNames: ["Home & Living"] },
+      { value: "Phones & Tablets", label: "Phones & Tablets", imageNames: ["Phones & Tablets"] },
+      { value: "Accessories", label: "Bags", imageNames: ["Bags", "Bags & Accessories", "Accessories"] },
+    ].map(({ value, label, imageNames }) => {
+      const baseCategory = categoryByValue.get(value) || { value, icon: "" };
+      const configuredCategory = imageNames
+        .map((name) => configuredByName.get(normalizeName(name)))
+        .find(Boolean);
+
+      return {
+        ...baseCategory,
+        category: value,
+        label,
+        imageUrl: configuredCategory?.imageUrl || baseCategory.imageUrl || "",
+        icon: configuredCategory?.icon || baseCategory.icon || "",
+      };
     });
-    const customTiles = railRecords
-      .filter((record) => !usedNames.has(record.name))
-      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
-      .map((record) => ({
-        label: record.name,
-        category: record.name,
-        imageUrl: record.imageUrl || "",
-        icon: record.icon || "",
-      }));
-    return [...staticTiles, ...customTiles];
-  }, [subcategoriesByParent]);
+  }, [homeCategoryRail, subcategoriesByParent]);
   // Recently viewed products, most recent first (needs 2+ to feel like a rail).
   const recentlyViewedProducts = useMemo(() => {
     if (recentlyViewedIds.length < 2 || !products.length) return [];
@@ -1689,6 +1692,9 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
         name: primaryProduct?.sellerProfile?.name || "Marketplace store",
         avatarUrl: primaryProduct?.sellerProfile?.avatarUrl || "",
         location: primaryProduct?.sellerProfile?.location || primaryProduct?.sellerLocation || "Location pending",
+        isVerified: Boolean(primaryProduct?.sellerProfile?.isVerified),
+        rating: Number(primaryProduct?.sellerProfile?.ratingSummary?.overall) || 0,
+        reviewCount: Number(primaryProduct?.sellerProfile?.ratingSummary?.totalReviews) || 0,
         productCount: sortedStoreProducts.length,
         href: `/store/${encodeURIComponent(storeId)}`,
       };
@@ -1817,8 +1823,7 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
       storeCards={visibleStoreCards}
       storeLoadMoreRef={storeLoadMoreRef}
       dealDeadline={earliestDealDeadline}
-      homeCategoryRail={homeCategoryRail}
-      topRailTiles={topRailTiles}
+      categoryTiles={topRailTiles}
       recentlyViewedProducts={recentlyViewedProducts}
       brands={brands}
       brandShowcases={brandShowcases}
