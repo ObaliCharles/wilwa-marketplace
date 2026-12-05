@@ -1,6 +1,6 @@
 # Wilwa
 
-Wilwa is a full-stack **Next.js marketplace platform** built for Northern Uganda. It supports buyers, sellers, riders, and admins with product management, order operations, billing workflows, notifications, and support chat.
+Wilwa is a full-stack **Next.js marketplace platform** built for Uganda. It supports buyers, sellers, riders, and admins with product management, order operations, billing workflows, notifications, and support chat.
 
 ---
 

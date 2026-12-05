@@ -21,7 +21,7 @@ const CategoryTile = ({ label, icon, imageUrl, onClick }) => (
     <span className="flex w-full items-center justify-center h-[3.2rem] p-1.5">
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={label} className="h-full w-full object-contain" />
+        <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
       ) : (
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-base text-gray-400">
           {icon || "🏷️"}
@@ -41,7 +41,7 @@ const DepartmentIcon = ({ label, icon, imageUrl }) => (
   <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 ring-1 ring-gray-100">
     {imageUrl ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={imageUrl} alt="" className="h-full w-full object-contain p-1.5" />
+      <img src={imageUrl} alt="" className="h-full w-full object-contain p-1.5" loading="lazy" decoding="async" />
     ) : (
       <span className="text-lg" aria-hidden="true">{icon || "🏷️"}</span>
     )}

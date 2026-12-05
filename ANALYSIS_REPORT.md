@@ -2,7 +2,7 @@
 
 ## 📋 Project Overview
 
-**Wilwa** is a comprehensive **Next.js 15** e-commerce marketplace platform built for Northern Uganda. It's a full-stack application with multi-role support (buyers, sellers, riders, admins) featuring real-time order management, seller billing, rider deliveries, and advanced marketplace features.
+**Wilwa** is a comprehensive **Next.js 15** e-commerce marketplace platform built for Uganda. It's a full-stack application with multi-role support (buyers, sellers, riders, admins) featuring real-time order management, seller billing, rider deliveries, and advanced marketplace features.
 
 ### Tech Stack
 - **Frontend**: Next.js 15 (App Router), React 19, Tailwind CSS

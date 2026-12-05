@@ -385,17 +385,9 @@ const OrderSummary = () => {
         </span>
       </button>
 
-      {/* Payment trust row: recognized payment marks + security note lift
-          checkout confidence right at the point of commitment. */}
+      {/* Show only the payment method currently offered in checkout. */}
       <div className="mt-2.5 border-t border-gray-100 pt-2.5">
         <div className="flex flex-wrap items-center justify-center gap-1.5">
-          <span className="flex h-6 items-center rounded bg-gray-50 px-1.5 text-[9px] font-black italic tracking-tight text-[#1A1F71]">VISA</span>
-          <span className="flex h-6 items-center rounded bg-gray-50 px-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#EB001B]" />
-            <span className="-ml-1 h-3 w-3 rounded-full bg-[#F79E1B] mix-blend-multiply" />
-          </span>
-          <span className="flex h-6 items-center rounded bg-[#FFCC00] px-1.5 text-[8px] font-black text-black">MTN MoMo</span>
-          <span className="flex h-6 items-center rounded bg-gray-50 px-1.5 text-[9px] font-black lowercase text-[#E40000]">airtel money</span>
           <span className="flex h-6 items-center rounded bg-gray-50 px-1.5 text-[8.5px] font-bold text-gray-600">Cash on delivery</span>
         </div>
         <p className="mt-1.5 flex items-center justify-center gap-1 text-center text-[10px] text-gray-400">

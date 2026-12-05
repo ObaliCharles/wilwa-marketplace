@@ -143,7 +143,9 @@ export const AppContextProvider = (props) => {
 
     const [products, setProducts] = useState([])
     const [tags, setTags] = useState([])
-    const [categories, setCategories] = useState([])
+    const [categories, setCategories] = useState(() => (
+        Array.isArray(props.initialCategories) ? props.initialCategories : []
+    ))
     const [brands, setBrands] = useState([])
     const [userData, setUserData] = useState(false)
     const [isSeller, setIsSeller] = useState(false)

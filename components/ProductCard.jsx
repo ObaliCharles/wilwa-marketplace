@@ -148,7 +148,7 @@ const ProductCard = ({ product }) => {
                 </button>
             </div>
 
-            <h3 className="mt-2 min-h-[2rem] line-clamp-2 text-[12px] font-semibold leading-4 text-gray-950">
+            <h3 className="mt-2 min-h-[2.5rem] line-clamp-2 text-sm font-semibold leading-[1.2rem] text-gray-950">
                 {product.name}
             </h3>
 
@@ -165,7 +165,7 @@ const ProductCard = ({ product }) => {
                 </div>
             ) : null}
 
-            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-gray-500">
+            <div className="mt-1.5 flex items-center gap-1 text-xs text-gray-500">
                 {reviewCount > 0 ? <span className="flex items-center gap-0.5">
                     {[0, 1, 2, 3, 4].map((star) => (
                         <Image
@@ -180,7 +180,7 @@ const ProductCard = ({ product }) => {
             </div>
 
             {product.publicLocation?.displayName || product.publicLocation?.distanceLabel || product.sellerLocation || product.location ? (
-                <p className="mt-1 flex min-w-0 items-center gap-1 truncate text-[10px] font-medium text-gray-500" title={product.publicLocation?.displayName || product.sellerLocation || product.location || undefined}>
+                <p className="mt-1 flex min-w-0 items-center gap-1 truncate text-[11px] font-medium text-gray-500" title={product.publicLocation?.displayName || product.sellerLocation || product.location || undefined}>
                     <svg className="h-3 w-3 shrink-0 text-orange-500" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5.1-8 11-8 11S4 15.1 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8"/></svg>
                     <span className="truncate">{[product.publicLocation?.displayName || product.sellerLocation || product.location, product.publicLocation?.distanceLabel].filter(Boolean).join(' · ')}</span>
                 </p>
@@ -201,16 +201,16 @@ const ProductCard = ({ product }) => {
                             style={{ width: `${stockBarWidth}%` }}
                         />
                     </div>
-                        <p className="text-[10px] font-medium text-gray-500">{stockSnapshot.label}</p>
+                        <p className="text-[11px] font-medium text-gray-500">{stockSnapshot.label}</p>
                     </div>
                 ) : null}
                 {soldCount > 0 ? (
-                    <p className="text-[10px] font-medium text-gray-500">{soldCount} sold</p>
+                    <p className="text-[11px] font-medium text-gray-500">{soldCount} sold</p>
                 ) : null}
             </div>
 
             <div className="mt-auto pt-1.5">
-                <p className="text-[15px] font-black leading-tight text-gray-950">{formatCurrency(product.offerPrice || product.price)}</p>
+                <p className="text-base font-black leading-tight text-gray-950">{formatCurrency(product.offerPrice || product.price)}</p>
                 {product.price > product.offerPrice && (
                     <p className="text-[11px] font-medium text-gray-400 line-through">{formatCurrency(product.price)}</p>
                 )}
@@ -219,7 +219,7 @@ const ProductCard = ({ product }) => {
             <button
               onClick={handleAddToCart}
               disabled={isAdding || isOutOfStock}
-              className={`mt-2 w-full rounded-md px-3 py-1.5 text-[11px] font-semibold transition ${
+              className={`mt-2 w-full rounded-md px-3 py-2 text-xs font-semibold transition ${
                 isOutOfStock
                   ? 'cursor-not-allowed bg-slate-100 text-slate-500'
                   : isAdding
@@ -234,7 +234,7 @@ const ProductCard = ({ product }) => {
             <button
               onClick={handleBuyNow}
               disabled={isAdding || isOutOfStock}
-              className="mt-1 w-full rounded-md border border-orange-600 px-3 py-1 text-[10px] font-semibold text-orange-600 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-500"
+              className="mt-1 w-full rounded-md border border-orange-600 px-3 py-1.5 text-[11px] font-semibold text-orange-600 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-500"
             >
                 Buy now
             </button>

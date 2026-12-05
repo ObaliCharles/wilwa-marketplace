@@ -447,7 +447,7 @@ const MobileRoundCategory = ({ label, category, icon, imageUrl, navigate }) => {
       <span className="flex h-[3.35rem] w-[3.35rem] items-center justify-center overflow-hidden rounded-full bg-[#fff7f2] text-2xl shadow-sm ring-[3px] ring-white outline outline-1 outline-gray-100">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={label} className="h-full w-full object-contain p-1.5" />
+          <img src={imageUrl} alt={label} className="h-full w-full object-contain p-1.5" loading="eager" fetchPriority="high" decoding="async" />
         ) : icon ? (
           <span aria-hidden="true">{icon}</span>
         ) : (
@@ -527,7 +527,7 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
       <span className="relative flex h-12 w-full items-center justify-center">
         {imageUrl ? (
           // Admin-uploaded PNG icon (set from Admin -> Categories -> Top Categories)
-          <img src={imageUrl} alt={label} className="h-full w-full object-contain" />
+          <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="lazy" fetchPriority="low" decoding="async" />
         ) : product ? (
           <ProductImage product={product} alt={label} width={86} height={62} className="h-full w-full object-contain" />
         ) : icon ? (

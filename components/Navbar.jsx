@@ -224,7 +224,7 @@ const DropdownCategoryThumb = ({ category, imageUrl, boxClassName, iconClassName
 const CategoryDropdown = ({ categories, activeCategory, setActiveCategory, goTo, imagesByName, className = "" }) => {
   const selectedCategory = activeCategory || categories[0];
   const selectedMeta = getCategoryMeta(selectedCategory);
-  const getCategoryImage = (category) => imagesByName?.get(category) || "";
+  const getCategoryImage = (category) => imagesByName?.get(String(category || "").trim().toLocaleLowerCase()) || "";
 
   return (
     <div className={`grid overflow-hidden rounded-xl border border-gray-100 bg-white text-sm font-medium shadow-[0_20px_50px_rgba(15,23,42,0.14)] ${className}`}>
@@ -548,14 +548,14 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
       return true;
     });
     const imageByCategoryName = new Map(
-      (customTopCategories || []).map((category) => [category.name, category.imageUrl || ""])
+      (customTopCategories || []).map((category) => [String(category.name || "").trim().toLocaleLowerCase(), category.imageUrl || ""])
     );
     const categoryMatches = categoryOptions
       .map((category) => ({ category, score: getTextMatchScore(category.label, query) }))
       .filter((entry) => entry.score >= 0)
       .sort((a, b) => a.score - b.score)
       .slice(0, 3)
-      .map((entry) => ({ ...entry.category, imageUrl: imageByCategoryName.get(entry.category.value) || "" }));
+      .map((entry) => ({ ...entry.category, imageUrl: imageByCategoryName.get(String(entry.category.value || "").trim().toLocaleLowerCase()) || "" }));
 
     const storesByName = new Map();
     for (const product of products) {
@@ -602,7 +602,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
   // Admin-uploaded category PNGs by category name (same images the homepage
   // rail uses). Shared by the search panel and the hover category dropdowns.
   const categoryImagesByName = useMemo(
-    () => new Map((customTopCategories || []).map((category) => [category.name, category.imageUrl || ""])),
+    () => new Map((customTopCategories || []).map((category) => [String(category.name || "").trim().toLocaleLowerCase(), category.imageUrl || ""])),
     [customTopCategories]
   );
 
@@ -612,7 +612,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
     () => homeCategoryValues.slice(0, 8).map((value) => ({
       value,
       label: getCategoryMeta(value).label,
-      imageUrl: categoryImagesByName.get(value) || "",
+      imageUrl: categoryImagesByName.get(String(value || "").trim().toLocaleLowerCase()) || "",
     })),
     [categoryImagesByName]
   );

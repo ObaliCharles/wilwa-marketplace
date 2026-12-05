@@ -30,6 +30,7 @@ import { notifyUsers } from "@/lib/notifyUsers";
 import { getActiveGateway, isOnlinePaymentMethod, requiresUpfrontPayment } from "@/lib/payments";
 import { getOrSyncDatabaseUser } from "@/lib/clerkUserSync";
 import { randomUUID } from "crypto";
+import { getPublicProductStatusFilter } from "@/lib/publicProductStatus";
 
 const sendOrderEvents = (createdOrders, userId, address) => {
   return Promise.allSettled(
@@ -163,7 +164,7 @@ export async function POST(request) {
     if (payUpfront && !safeIdempotencyKey) {
       safeIdempotencyKey = randomUUID().replace(/-/g, "");
     }
-    const addressDoc = await Address.findById(address);
+    const addressDoc = await Address.findOne({ _id: address, userId });
     if (!addressDoc) {
       return NextResponse.json({ success: false, message: "Selected address not found" });
     }
@@ -234,8 +235,13 @@ export async function POST(request) {
         continue;
       }
 
-      const product = await Product.findById(item.product);
-      if (!product) continue;
+      const product = await Product.findOne({ _id: item.product, ...getPublicProductStatusFilter() });
+      if (!product) {
+        return NextResponse.json({
+          success: false,
+          message: "One or more items in your cart are no longer available. Please review your cart.",
+        }, { status: 409 });
+      }
 
       const sellerId = String(product.userId || "");
       if (!sellerId) {

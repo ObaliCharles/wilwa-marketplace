@@ -21,7 +21,7 @@ const legalTabs = [
         label: "Introduction",
         title: "Introduction",
         paragraphs: [
-          "Wilwa is a marketplace platform built for Northern Uganda. We help shoppers discover products from local sellers, place orders, choose delivery or pickup, and track order progress in one place.",
+          "Wilwa is Uganda's trusted marketplace. We help shoppers discover products from local sellers, place orders, choose delivery or pickup, and track order progress in one place.",
           "This legal center is written to match the app as it exists today, including cash on delivery, seller-specific order splitting, rider assignment, support inbox messaging, and role-based dashboards.",
         ],
       },

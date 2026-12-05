@@ -13,7 +13,7 @@ export const metadata = {
 const Home = async () => {
   const [siteContent, initialProducts] = await Promise.all([
     getResolvedSiteContentFromBanners(),
-    getStorefrontProductsSafe(),
+    getStorefrontProductsSafe({ limit: 120 }),
   ]);
 
   return (

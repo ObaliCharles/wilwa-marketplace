@@ -12,7 +12,7 @@ export const metadata = {
 };
 
 const CategoriesPage = async () => {
-  const initialProducts = await getStorefrontProductsSafe();
+  const initialProducts = await getStorefrontProductsSafe({ limit: 120 });
 
   return (
     <>

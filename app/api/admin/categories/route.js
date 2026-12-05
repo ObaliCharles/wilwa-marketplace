@@ -5,6 +5,7 @@ import { isUploadedFile, uploadFileToCloudinary } from "@/lib/cloudinary";
 import { slugify } from "@/lib/slugify";
 import Category from "@/models/Category";
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 
 const CATEGORY_IMAGE_TRANSFORM = [{ width: 400, height: 400, crop: "limit", quality: "auto", fetch_format: "auto" }];
 const CATEGORY_HERO_TRANSFORM = [{ width: 1600, crop: "limit", quality: "auto", fetch_format: "auto" }];
@@ -84,6 +85,8 @@ export async function POST(request) {
             sortOrder: Number(formData.get("sortOrder")) || 0,
             isActive: formData.get("isActive") !== "false",
         });
+
+        revalidateTag("wilwa-active-categories");
 
         return NextResponse.json({ success: true, category });
     } catch (error) {

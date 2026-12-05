@@ -8,6 +8,7 @@ import RouteShell from "@/components/RouteShell";
 import { getSiteUrl } from "@/lib/siteUrl";
 import PwaServiceWorker from "@/components/PwaServiceWorker";
 import InitialLaunchScreen from "@/components/InitialLaunchScreen";
+import { getActiveCategoriesSafe } from "@/lib/getActiveCategories";
 
 const siteUrl = getSiteUrl();
 const normalizedSiteUrl = siteUrl.replace(/\/$/, "");
@@ -38,7 +39,7 @@ const siteSchema = {
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Wilwa | Northern Uganda's Trusted Online Store",
+  title: "Wilwa | Uganda's Trusted Marketplace",
   description: "Shop fashion, beauty, electronics, home essentials, and more from trusted local sellers on Wilwa, Uganda's online marketplace.",
   applicationName: "Wilwa Uganda",
   manifest: "/manifest.webmanifest",
@@ -47,19 +48,19 @@ export const metadata = {
     icon: [{ url: "/favicon.ico", type: "image/png", sizes: "32x32" }],
     apple: [{ url: "/icons/wilwa-192.png", type: "image/png", sizes: "192x192" }],
   },
-  keywords: ["online shopping Uganda", "Northern Uganda marketplace", "buy online Uganda", "Wilwa", "Uganda ecommerce"],
+  keywords: ["online shopping Uganda", "Uganda marketplace", "buy online Uganda", "Wilwa", "Uganda ecommerce"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_UG",
     url: "/",
     siteName: "Wilwa Uganda",
-    title: "Wilwa | Northern Uganda's Trusted Online Store",
+    title: "Wilwa | Uganda's Trusted Marketplace",
     description: "Shop fashion, beauty, electronics, home essentials, and more from trusted local sellers on Wilwa.",
   },
   twitter: {
     card: "summary",
-    title: "Wilwa | Northern Uganda's Trusted Online Store",
+    title: "Wilwa | Uganda's Trusted Marketplace",
     description: "Shop trusted local sellers on Wilwa, Uganda's online marketplace.",
   },
   robots: {
@@ -80,7 +81,9 @@ export const viewport = {
   themeColor: "#ea580c",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const initialCategories = await getActiveCategoriesSafe();
+
   return (
     <html lang="en">
       <head>
@@ -142,7 +145,7 @@ export default function RootLayout({ children }) {
             }}
           />
           <Suspense fallback={null}>
-            <AppContextProvider>
+            <AppContextProvider initialCategories={initialCategories}>
               <PwaServiceWorker />
               <InitialLaunchScreen />
               <RouteLoader />
