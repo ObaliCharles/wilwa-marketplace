@@ -520,9 +520,9 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="flex h-[6.7rem] w-[calc((100vw-3.75rem)/6)] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl bg-white px-1.5 py-2 text-center shadow-[0_5px_16px_rgba(15,23,42,0.07)] ring-1 ring-gray-100"
+      className="flex h-[4.75rem] w-[calc((100vw-3.75rem)/6)] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl bg-white px-1 py-1 text-center shadow-[0_5px_16px_rgba(15,23,42,0.07)] ring-1 ring-gray-100"
     >
-      <span className="relative flex h-12 w-full items-center justify-center rounded-lg bg-[#fff5ee]">
+      <span className="relative flex h-8 w-full items-center justify-center rounded-lg bg-[#fff5ee]">
         {imageUrl ? (
           // Admin-uploaded PNG icon (set from Admin -> Categories -> Top Categories)
           <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
@@ -587,7 +587,7 @@ const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, tog
       <span onClick={likeProduct} className={`absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm ${liked ? "text-red-600" : "text-gray-500"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className="relative z-0 flex aspect-[1.45/1] items-center justify-center rounded-lg bg-[#fff7f2] p-1">
+      <span className="relative z-0 flex aspect-[1.8/1] items-center justify-center rounded-lg bg-[#fff7f2] p-1">
         <ProductImage product={product} alt={product.name} width={150} height={150} className="h-full w-full object-contain" />
       </span>
       <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950">{product.name}</span>
@@ -621,12 +621,12 @@ const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, t
       onClick={() => navigate(`/product/${product._id}`)}
       onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
       onFocus={() => prefetchRoute(`/product/${product._id}`)}
-      className={`relative isolate flex h-full min-w-0 flex-col border border-orange-100/80 bg-white text-left shadow-[0_5px_16px_rgba(15,23,42,0.08)] transition active:scale-[0.99] ${compact ? "rounded-lg p-1" : "rounded-xl p-1.5 sm:p-2"}`}
+      className={`relative isolate flex h-full min-w-0 flex-col border border-orange-100/80 bg-white text-left shadow-[0_5px_16px_rgba(15,23,42,0.08)] transition active:scale-[0.99] ${compact ? "rounded-lg p-1" : "rounded-xl p-1 sm:p-2"}`}
     >
       <span onClick={likeProduct} className={`absolute right-1.5 top-1.5 z-20 flex items-center justify-center rounded-full bg-white/95 shadow-sm ${compact ? "h-5 w-5" : "h-6 w-6"} ${liked ? "text-red-600" : "text-gray-400"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className={`relative z-0 flex items-center justify-center rounded-lg bg-[#fff7f2] ${compact ? "aspect-square" : "aspect-[1.5/1]"}`}>
+      <span className={`relative z-0 flex items-center justify-center rounded-lg bg-[#fff7f2] ${compact ? "aspect-square" : "aspect-[1.8/1]"}`}>
         <ProductImage product={product} alt={product.name} width={190} height={170} className="h-full w-full object-contain p-1.5" />
       </span>
       {!compact ? <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950 sm:text-xs">{product.name}</span> : null}

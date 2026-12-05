@@ -290,8 +290,13 @@ const StoreLogo = () => (
 );
 
 const MobileStoreMark = () => (
-  <span className="flex h-10 items-center" aria-label="Wilwa">
-    <Image src={assets.logo} alt="Wilwa" width={160} height={48} className="h-[30px] w-auto object-contain" priority />
+  <span className="flex h-10 items-center gap-1.5" aria-label="Wilwa">
+    <svg className="h-8 w-8 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M11 15v-4a9 9 0 0 1 18 0v4" fill="none" stroke="#f36a0a" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M5 14h30l-2.2 20a3 3 0 0 1-3 2.7H10.2a3 3 0 0 1-3-2.7L5 14Z" fill="#f36a0a" />
+      <text x="20" y="30" textAnchor="middle" fill="white" fontSize="17" fontWeight="800" fontFamily="Arial, sans-serif">w</text>
+    </svg>
+    <span className="text-[27px] font-extrabold leading-none tracking-[-0.06em] text-gray-950">wilwa</span>
   </span>
 );
 

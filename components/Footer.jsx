@@ -185,13 +185,13 @@ const legalLinks = [
   ["Cookie Policy", "/legal#privacy"],
 ];
 
-const BrandMark = () => (
+const BrandMark = ({ compact = false }) => (
   <Link
     href="/"
     className="inline-flex shrink-0 items-center"
     aria-label="Wilwa home"
   >
-    <Image src={assets.logo_dark_theme} alt="Wilwa" width={220} height={68} className="h-8 w-auto object-contain sm:h-12 lg:h-14" priority={false} />
+    <Image src={assets.logo_dark_theme} alt="Wilwa" width={220} height={68} className={compact ? "h-6 w-auto object-contain" : "h-8 w-auto object-contain sm:h-12 lg:h-14"} priority={false} />
   </Link>
 );
 
@@ -221,7 +221,7 @@ const PaymentMarks = ({ className = "" }) => {
   );
 };
 
-const NewsletterForm = ({ idPrefix = "" }) => {
+const NewsletterForm = ({ idPrefix = "", compact = false }) => {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -246,7 +246,7 @@ const NewsletterForm = ({ idPrefix = "" }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-1 sm:mt-4 sm:gap-2">
+    <form onSubmit={handleSubmit} className={`flex ${compact ? "mt-1 flex-row gap-1" : "mt-2 flex-col gap-1 sm:mt-4 sm:gap-2"}`}>
       <label htmlFor={`${idPrefix}newsletter-email`} className="sr-only">Email address</label>
       <input
         id={`${idPrefix}newsletter-email`}
@@ -255,12 +255,12 @@ const NewsletterForm = ({ idPrefix = "" }) => {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Your email address"
-        className="h-8 min-w-0 rounded-full border border-slate-200 bg-white px-2 text-[9px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/15 sm:h-12 sm:px-4 sm:text-sm"
+        className={`min-w-0 rounded-full border border-slate-200 bg-white text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/15 ${compact ? "h-8 flex-1 px-2 text-[9px] sm:h-8 sm:px-2 sm:text-[9px]" : "h-8 px-2 text-[9px] sm:h-12 sm:px-4 sm:text-sm"}`}
       />
       <button
         type="submit"
         disabled={submitting}
-        className="flex h-8 items-center justify-center gap-1 rounded-full bg-[#f36a0a] px-2 text-[10px] font-bold text-white shadow-[0_8px_18px_rgba(243,106,10,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1428] disabled:cursor-not-allowed disabled:opacity-70 sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"
+        className={`flex h-8 shrink-0 items-center justify-center gap-1 rounded-full bg-[#f36a0a] px-2 text-[10px] font-bold text-white shadow-[0_8px_18px_rgba(243,106,10,0.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1428] disabled:cursor-not-allowed disabled:opacity-70 ${compact ? "sm:h-8 sm:px-2 sm:text-[10px]" : "sm:h-12 sm:gap-2 sm:px-5 sm:text-sm"}`}
       >
         {submitting ? "Subscribing..." : "Subscribe"}
         {!submitting ? <Icon type="chevron" className="h-3 w-3 -rotate-90 sm:h-4 sm:w-4" /> : null}
@@ -272,12 +272,14 @@ const NewsletterForm = ({ idPrefix = "" }) => {
 // items-start rather than items-center: the longer category names wrap on to a
 // second line in the narrow lg columns, and a centred icon would drift into the
 // gap between the two lines instead of sitting against the first word.
-const FooterLink = ({ href, children }) => {
-  const className = "group inline-flex min-w-0 items-center justify-between gap-1 py-0 text-[10px] leading-4 text-slate-300 transition hover:text-white sm:gap-2 sm:py-1 sm:text-sm sm:leading-5";
+const FooterLink = ({ href, children, compact = false }) => {
+  const className = compact
+    ? "inline-flex min-w-0 items-center text-[8px] leading-3 text-slate-300 transition hover:text-white sm:text-[9px]"
+    : "group inline-flex min-w-0 items-center justify-between gap-1 py-0 text-[10px] leading-4 text-slate-300 transition hover:text-white sm:gap-2 sm:py-1 sm:text-sm sm:leading-5";
   const content = (
     <>
       <span className="min-w-0">{children}</span>
-      <Icon type="chevron" className="h-3 w-3 shrink-0 -rotate-90 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-orange-400 sm:h-3.5 sm:w-3.5" />
+      {!compact ? <Icon type="chevron" className="h-3 w-3 shrink-0 -rotate-90 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-orange-400 sm:h-3.5 sm:w-3.5" /> : null}
     </>
   );
 
@@ -288,7 +290,8 @@ const FooterLink = ({ href, children }) => {
   return <Link className={className} href={href}>{content}</Link>;
 };
 
-const Footer = () => {
+const Footer = ({ variant = "full" }) => {
+  const isHomeCompact = variant === "home";
   const currentYear = new Date().getFullYear();
   const primaryColumns = footerColumns.slice(0, 2);
   const additionalColumns = [
@@ -304,7 +307,35 @@ const Footer = () => {
       <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-80 rotate-[-14deg] rounded-[55%] border-b-[22px] border-orange-500/75 opacity-80" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-32 -left-20 h-52 w-72 rotate-[12deg] rounded-[55%] border-t-[22px] border-orange-500/45 opacity-80" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-[1280px] px-4 pb-2 pt-4 sm:px-7 sm:pt-7 md:px-8 md:pb-0 lg:px-12 lg:pt-9">
+      <div className={`relative mx-auto max-w-[1280px] px-4 sm:px-7 md:px-8 lg:px-12 ${isHomeCompact ? "py-3 sm:py-4" : "pb-2 pt-4 sm:pt-7 md:pb-0 lg:pt-9"}`}>
+        {isHomeCompact ? (
+          <div className="grid grid-cols-[1.4fr_1fr_1fr_1.35fr] items-center gap-1.5 sm:gap-4">
+            <div className="min-w-0">
+              <BrandMark compact />
+              <p className="mt-1 text-[8px] leading-3 text-slate-300 sm:text-[10px]">
+                Your trusted destination for shopping in Uganda.
+              </p>
+            </div>
+            {primaryColumns.map((column) => (
+              <section key={column.title} className="min-w-0 border-l border-white/15 pl-2 sm:pl-4">
+                <h2 className="truncate text-[9px] font-bold text-white sm:text-xs">{column.title}</h2>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1 text-[8px] leading-3 text-slate-300 sm:gap-x-1.5 sm:text-[9px]">
+                  {column.links.slice(0, 4).map(([label, href], index) => (
+                    <React.Fragment key={label}>
+                      {index ? <span className="text-white/30" aria-hidden="true">·</span> : null}
+                      <FooterLink href={href} compact>{label}</FooterLink>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </section>
+            ))}
+            <section className="min-w-0 border-l border-white/15 pl-2 sm:pl-4">
+              <h2 className="truncate text-[9px] font-bold text-white sm:text-xs">Newsletter</h2>
+              <NewsletterForm idPrefix="footer-home-" compact />
+            </section>
+          </div>
+        ) : (
+          <>
         <div className="flex flex-col gap-2 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-6">
           <div>
             <BrandMark />
@@ -406,6 +437,8 @@ const Footer = () => {
           <span className="hidden h-px flex-1 bg-white/20 sm:block" aria-hidden="true" />
           <PaymentMarks className="justify-center" />
         </div>
+          </>
+        )}
       </div>
     </footer>
     <div className="h-[calc(var(--app-dock-h)+0.75rem)] md:hidden" aria-hidden="true" />
