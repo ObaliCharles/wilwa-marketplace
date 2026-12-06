@@ -491,7 +491,6 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
     isAdmin,
     isRider,
     navigate,
-    prefetchRoute,
     resolvedRole,
     setIsRouteLoading,
     getCartCount,
@@ -874,14 +873,6 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
     mediaQuery.addListener(syncViewport);
     return () => mediaQuery.removeListener(syncViewport);
   }, []);
-
-  useEffect(() => {
-    const routes = ['/', '/categories', '/all-products', '/cart', '/my-orders', '/track-order', '/inbox'];
-    if (showSeller) routes.push('/seller');
-    if (showAdmin) routes.push('/admin');
-    if (showRider) routes.push('/dashboard/rider');
-    routes.forEach((route) => prefetchRoute(route));
-  }, [prefetchRoute, showAdmin, showRider, showSeller]);
 
   const beginLinkNavigation = (href) => {
     if (href !== pathname) setIsRouteLoading(true);

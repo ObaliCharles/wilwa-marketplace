@@ -2,6 +2,7 @@ import { getOrSyncDatabaseUser } from "@/lib/clerkUserSync"
 import { areCartItemsEqual, normalizeCartItems } from "@/lib/cart"
 import { getRequestUserId } from "@/lib/requestAuth"
 import { sanitizeStoredCartItems } from "@/lib/serverCart"
+import User from "@/models/User"
 import { NextResponse } from "next/server"
 
 export const runtime = "nodejs"
@@ -17,7 +18,7 @@ export async function POST(request) {
         const { cartData } = await request.json()
         const normalizedRequestedCart = normalizeCartItems(cartData)
 
-        const user = await getOrSyncDatabaseUser(userId)
+        const user = await getOrSyncDatabaseUser(userId, { select: "_id", lean: true })
 
         if (!user) {
             return NextResponse.json({ success: false, message: "User not found" }, { status: 404 })
@@ -25,8 +26,7 @@ export async function POST(request) {
 
         const sanitizedCartItems = await sanitizeStoredCartItems(normalizedRequestedCart)
 
-        user.cartItems = sanitizedCartItems
-        await user.save()
+        await User.updateOne({ _id: userId }, { $set: { cartItems: sanitizedCartItems } })
 
         return NextResponse.json({
             success: true,

@@ -835,9 +835,9 @@ export const AppContextProvider = (props) => {
     }, [])
 
     useEffect(() => {
-        const hydrated = hydrateCachedProducts()
-        fetchProductData({ background: hydrated })
-        // Initial product hydration only runs once on mount.
+        hydrateCachedProducts()
+        // Wait for Clerk's initial auth state before requesting products. The
+        // previous guest request was immediately repeated once auth resolved.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 

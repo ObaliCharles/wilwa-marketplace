@@ -194,19 +194,16 @@ const Product = ({ initialProduct = null }) => {
         }
 
         setCartAction('add');
+        setAddedFeedback(true);
+        if (feedbackTimeoutRef.current) window.clearTimeout(feedbackTimeoutRef.current);
+        feedbackTimeoutRef.current = window.setTimeout(() => setAddedFeedback(false), 1400);
         const result = await addToCart(productData._id);
         setCartAction(null);
 
         if (result?.success) {
             triggerCartFly(mainImageRef.current, mainImage || productData.image?.[0]);
-            setAddedFeedback(true);
-            if (feedbackTimeoutRef.current) {
-                window.clearTimeout(feedbackTimeoutRef.current);
-            }
-
-            feedbackTimeoutRef.current = window.setTimeout(() => {
-                setAddedFeedback(false);
-            }, 1400);
+        } else {
+            setAddedFeedback(false);
         }
     };
 
@@ -216,13 +213,10 @@ const Product = ({ initialProduct = null }) => {
         }
 
         setCartAction('buy');
-        const result = await addToCart(productData._id);
-
-        if (result?.success) {
-            navigate('/cart');
-        } else {
-            setCartAction(null);
-        }
+        // Cart state updates optimistically, so move to the cart immediately
+        // while its server write continues in the app-level provider.
+        void addToCart(productData._id);
+        navigate('/cart');
     };
 
     const productActivity = productData ? getProductActivitySnapshot(productData) : null;
@@ -528,7 +522,7 @@ const Product = ({ initialProduct = null }) => {
                                         : 'hover:brightness-[0.98]'
                             }`}
                         >
-                            <span className="flex-1 text-center">{isOutOfStock ? 'Sold out' : cartAction === 'add' ? 'Adding...' : addedFeedback ? 'Added to cart' : 'Add to cart'}</span>
+                            <span className="flex-1 text-center">{isOutOfStock ? 'Sold out' : addedFeedback ? 'Added to cart' : cartAction === 'add' ? 'Adding...' : 'Add to cart'}</span>
                             {!isOutOfStock && <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_3px_10px_rgba(243,106,10,0.28)] ${cartAction === 'add' ? 'animate-plus-roll' : ''}`}><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></span>}
                         </button>
                         <button
@@ -574,65 +568,62 @@ const Product = ({ initialProduct = null }) => {
 
             <ProductReviews product={productData} onReviewsChanged={() => refreshCatalogue({ background: true })} />
 
-            <div className="flex flex-col items-center">
-                <div className="flex flex-col items-center mb-4 mt-16">
-                    <p className="text-center text-2xl font-medium sm:text-3xl">
-                        {relatedTitleIsCategory
-                            ? <>More in <span className="font-medium text-orange-600">{productData.category}</span></>
-                            : <>Hot <span className="font-medium text-orange-600">Right Now</span></>}
-                    </p>
-                    <div className="w-28 h-0.5 bg-orange-600 mt-2"></div>
+            <section className="mt-10 rounded-[1.6rem] bg-white/75 p-3 sm:mt-12 sm:p-5 lg:p-6">
+                <div className="mb-4 flex items-end justify-between gap-3 sm:mb-5">
+                    <div className="min-w-0">
+                        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#e85c08]">Keep exploring</p>
+                        <h2 className="mt-1 text-lg font-extrabold tracking-tight text-[#17243a] sm:text-xl">
+                            {relatedTitleIsCategory
+                                ? <>More in <span className="text-[#f36a0a]">{productData.category}</span></>
+                                : <>Popular <span className="text-[#f36a0a]">right now</span></>}
+                        </h2>
+                    </div>
+                    <button
+                        onClick={() => navigate('/all-products')}
+                        onMouseEnter={() => prefetchRoute('/all-products')}
+                        onFocus={() => prefetchRoute('/all-products')}
+                        className="shrink-0 rounded-full bg-[#fff0e5] px-3.5 py-2 text-[11px] font-bold text-[#df5608] transition hover:bg-[#ffe5d3] sm:px-4 sm:text-xs"
+                    >
+                        Browse all
+                    </button>
                 </div>
-                <div className="mt-6 grid w-full grid-cols-1 gap-3 pb-14 min-[340px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 xl:gap-6">
-                    {relatedProducts.map((product, index) => <ProductCard key={`related-${index}-${product._id || product.name}`} product={product} />)}
+                <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                    {relatedProducts.map((product, index) => <ProductCard key={`related-${index}-${product._id || product.name}`} product={product} listingStyle circleAddButton />)}
                 </div>
-                <button
-                    onClick={() => navigate('/all-products')}
-                    onMouseEnter={() => prefetchRoute('/all-products')}
-                    onFocus={() => prefetchRoute('/all-products')}
-                    className="mb-16 w-full rounded-full bg-[#fff0e5] px-8 py-2.5 text-sm font-bold text-[#df5608] transition hover:bg-[#ffe5d3] sm:w-auto"
-                >
-                    See more
-                </button>
-            </div>
+            </section>
         </div>
         </main>
 
-        {/* Sticky mobile buy bar: price + actions always reachable above the dock */}
-        <div className="fixed inset-x-3 bottom-[4.55rem] z-30 flex items-center gap-2 rounded-[1.4rem] bg-white/95 px-3 py-2 shadow-[0_8px_28px_rgba(23,36,58,0.13)] backdrop-blur md:hidden">
-            <div className="min-w-0 shrink-0">
-                <p className="text-[14px] font-black leading-tight text-gray-950">{formatCurrency(productData.offerPrice || productData.price)}</p>
-                {productActivity?.hasDiscount ? (
-                    <p className="text-[10px] font-medium text-gray-400 line-through">{formatCurrency(productData.price)}</p>
-                ) : null}
+        {/* Floating vertical actions stay clear of the lower navigation dock. */}
+        <aside aria-label="Product purchase actions" className="fixed bottom-[calc(var(--app-dock-h)+0.75rem)] right-2.5 z-30 flex w-[4.4rem] flex-col items-center gap-1.5 rounded-[1.6rem] border border-white/80 bg-white/95 p-2 shadow-[0_10px_28px_rgba(23,36,58,0.18)] backdrop-blur-xl md:hidden">
+            <div className="max-w-full px-0.5 pb-1 text-center">
+                <p className="truncate text-[10px] font-black leading-tight text-[#17243a]">{formatCurrency(productData.offerPrice || productData.price)}</p>
+                {productActivity?.hasDiscount ? <p className="truncate text-[9px] font-medium text-gray-400 line-through">{formatCurrency(productData.price)}</p> : null}
             </div>
             <button
+                type="button"
                 onClick={handleAddToCart}
                 disabled={!!cartAction || isOutOfStock}
-                className={`min-w-0 flex-1 rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] py-2.5 text-[12px] font-bold text-white shadow-[0_5px_14px_rgba(243,106,10,0.22)] transition ${
-                    isOutOfStock
-                        ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                        : cartAction
-                        ? 'cursor-wait bg-gray-200 text-gray-500'
-                        : addedFeedback
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : ''
-                }`}
+                aria-label={isOutOfStock ? 'Sold out' : addedFeedback ? 'Added to cart' : 'Add to cart'}
+                className={`flex min-h-[3.35rem] w-full flex-col items-center justify-center gap-0.5 rounded-[1.15rem] bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_5px_14px_rgba(243,106,10,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(243,106,10,0.34)] active:scale-90 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:from-slate-300 disabled:to-slate-400 ${cartAction === 'add' ? 'cursor-wait' : ''}`}
             >
-                {isOutOfStock ? 'Sold out' : cartAction === 'add' ? 'Adding...' : addedFeedback ? 'Added ✓' : 'Add to cart'}
+                {addedFeedback ? (
+                    <svg className="h-4 w-4 animate-cart-bump" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                ) : (
+                    <svg className={`h-4 w-4 ${cartAction === 'add' ? 'animate-plus-roll' : ''}`} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                )}
+                <span className="text-[9px] font-extrabold leading-none">{isOutOfStock ? 'Sold out' : addedFeedback ? 'Added' : cartAction === 'add' ? 'Adding' : 'Add'}</span>
             </button>
             <button
+                type="button"
                 onClick={handleBuyNow}
                 disabled={!!cartAction || isOutOfStock}
-                className={`min-w-0 flex-1 rounded-full bg-[#fff0e5] py-2 text-[12px] font-bold text-[#df5608] transition ${
-                    isOutOfStock
-                        ? 'cursor-not-allowed bg-slate-100 text-slate-500'
-                        : ''
-                }`}
+                className="flex min-h-[3.35rem] w-full flex-col items-center justify-center gap-0.5 rounded-[1.15rem] bg-[#fff0e5] text-[#df5608] transition duration-200 hover:-translate-y-0.5 hover:bg-[#ffe5d3] active:scale-90 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
             >
-                {cartAction === 'buy' ? 'Adding...' : 'Buy now'}
+                <svg className={`h-4 w-4 ${cartAction === 'buy' ? 'animate-cart-bump' : ''}`} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h2l2.1 10.1a2 2 0 0 0 2 1.6h6.8a2 2 0 0 0 1.9-1.5L20 9H7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><circle cx="10" cy="20" r="1" fill="currentColor"/><circle cx="17" cy="20" r="1" fill="currentColor"/></svg>
+                <span className="text-[9px] font-extrabold leading-none">{cartAction === 'buy' ? 'Adding' : 'Buy now'}</span>
             </button>
-        </div>
+        </aside>
         <Footer />
     </>
     ) : (

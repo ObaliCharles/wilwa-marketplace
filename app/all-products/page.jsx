@@ -1005,13 +1005,13 @@ function AllProductsInner() {
         ) : null}
 
         {/* Category chips - compact */}
-        <section className="mb-3 overflow-x-auto">
+        <section className="-mx-3 mb-3 overflow-x-auto px-3 sm:mx-0 sm:px-0" aria-label="Browse product categories">
           <div className="flex min-w-max gap-2 pb-2">
             <button
               type="button"
               onClick={() => { setSelectedCategory("All"); setSelectedSubcategory(""); }}
-              className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.08)] transition ${
-                selectedCategory === "All" ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white" : "border-white bg-white/90 text-[#18233d] hover:border-orange-300"
+              className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-bold shadow-[0_4px_12px_rgba(23,36,58,0.06)] transition duration-200 active:scale-[0.97] ${
+                selectedCategory === "All" ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_6px_16px_rgba(243,106,10,0.2)]" : "border-white bg-white text-[#435066] hover:border-orange-200 hover:bg-[#fff8f2]"
               }`}
             >
               <CategoryGlyph category="all" className="h-4 w-4 shrink-0" />
@@ -1024,8 +1024,8 @@ function AllProductsInner() {
                   key={category}
                   type="button"
                   onClick={() => { setSelectedCategory(category); setSelectedSubcategory(""); }}
-                  className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.07)] transition ${
-                    selectedCategory === category ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white" : "border-white bg-white/90 text-[#18233d] hover:border-orange-300"
+                  className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 text-xs font-bold shadow-[0_4px_12px_rgba(23,36,58,0.06)] transition duration-200 active:scale-[0.97] ${
+                    selectedCategory === category ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_6px_16px_rgba(243,106,10,0.2)]" : "border-white bg-white text-[#435066] hover:border-orange-200 hover:bg-[#fff8f2]"
                   }`}
                 >
                   <CategoryGlyph category={meta.label} className="h-4 w-4 shrink-0" />

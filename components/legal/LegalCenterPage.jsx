@@ -576,32 +576,19 @@ const LegalCenterPage = () => {
   }, [sectionToTabMap]);
 
   useEffect(() => {
-    const sectionIds = currentTab.sections.map((section) => section.id);
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((left, right) => left.boundingClientRect.top - right.boundingClientRect.top)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, { rootMargin: "-12% 0px -72% 0px", threshold: 0 });
 
-    const onScroll = () => {
-      let current = currentTab.sections[0]?.id || currentTab.key;
-
-      sectionIds.forEach((sectionId) => {
-        const element = document.getElementById(sectionId);
-        if (!element) {
-          return;
-        }
-
-        const rect = element.getBoundingClientRect();
-        if (rect.top <= 180) {
-          current = sectionId;
-        }
-      });
-
-      setActiveSection(current);
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
+    currentTab.sections.forEach((section) => {
+      const element = document.getElementById(section.id);
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
   }, [currentTab]);
 
   const handleTabChange = (tabKey) => {
@@ -641,7 +628,7 @@ const LegalCenterPage = () => {
 
       {/* Pinned directly under the navbar using its measured height, so this
           rail cannot drift out of alignment when the header is restyled. */}
-      <div className="sticky top-[var(--app-header-h,64px)] z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+  <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl gap-4 overflow-x-auto px-4 sm:gap-8 sm:px-6 md:px-10 lg:px-16">
           {legalTabs.map((tab) => (
             <TabLink
@@ -656,30 +643,15 @@ const LegalCenterPage = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-3 sm:px-6 md:px-10 lg:px-16">
-        <div className="grid grid-cols-1 gap-0 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
-          <aside className="hidden border-b border-slate-200 py-6 lg:sticky lg:top-[calc(var(--app-header-h,64px)+3.25rem)] lg:block lg:h-[calc(100dvh-var(--app-header-h,64px)-3.25rem)] lg:overflow-auto lg:border-b-0 lg:border-r lg:pr-8">
-            <div className="space-y-1">
-              {currentTab.sections.map((section) => (
-                <SidebarLink
-                  key={section.id}
-                  active={activeSection === section.id}
-                  href={`#${section.id}`}
-                  onClick={() => setActiveSection(section.id)}
-                >
-                  {section.label}
-                </SidebarLink>
-              ))}
-            </div>
-          </aside>
-
+        <div className="grid grid-cols-1 gap-0">
           <main className="min-w-0 rounded-b-[1.5rem] bg-white px-3 py-5 sm:px-6 sm:py-8 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-10">
-            <div className="mb-6 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            <div className="mb-6 flex flex-wrap gap-2 pb-1">
               {currentTab.sections.map((section) => (
                 <a
                   key={section.id}
                   href={`#${section.id}`}
                   onClick={() => setActiveSection(section.id)}
-                  className={`shrink-0 rounded-full border px-3 py-2 text-[11px] font-semibold transition ${
+                    className={`rounded-full border px-3 py-2 text-[11px] font-semibold transition ${
                     activeSection === section.id
                       ? "border-orange-500 bg-orange-50 text-orange-600"
                       : "border-slate-200 bg-white text-slate-600"
@@ -691,7 +663,7 @@ const LegalCenterPage = () => {
             </div>
             {/* Keyed on the tab so switching topics replays the entrance
                 animation instead of swapping content instantly. */}
-            <article key={currentTab.key} id={currentTab.key} className="animate-page-enter scroll-mt-44">
+            <article key={currentTab.key} id={currentTab.key} className="animate-page-enter scroll-mt-6">
               <div className="border-b border-slate-200 pb-8 text-center sm:pb-10">
                 <DocumentIllustration accent={currentTab.label} />
                 <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-600 sm:text-xs sm:tracking-[0.28em]">
@@ -731,7 +703,7 @@ const LegalCenterPage = () => {
                     key={section.id}
                     id={section.id}
                     style={{ "--reveal-delay": `${Math.min(index, 5) * 60}ms` }}
-                    className={`reveal-up scroll-mt-44 ${index === 0 ? "pt-8 sm:pt-10" : "border-t border-slate-200 pt-8 sm:pt-10"} pb-8 sm:pb-10`}
+                    className={`reveal-up scroll-mt-6 ${index === 0 ? "pt-8 sm:pt-10" : "border-t border-slate-200 pt-8 sm:pt-10"} pb-8 sm:pb-10`}
                   >
                     <div className="max-w-3xl">
                       <h3 className="text-xl font-semibold text-slate-900 sm:text-2xl">{section.title}</h3>
