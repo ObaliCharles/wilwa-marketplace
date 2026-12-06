@@ -52,8 +52,16 @@ if (!cached) {
 }
 
 async function connectDB() {
-  if (cached.conn) {
+  // `cached.conn` can remain set after MongoDB drops its sockets. Reuse it only
+  // while Mongoose reports a live connection; otherwise let the next request
+  // establish a fresh pool instead of handing callers a disconnected handle.
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+
+  if (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 3) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   if (!cached.promise) {

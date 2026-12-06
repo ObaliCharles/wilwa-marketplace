@@ -77,6 +77,11 @@ const nextConfig = {
     distDir: process.env.NEXT_DIST_DIR || '.next',
     reactStrictMode: false,
     images: {
+        // In local development, serve remote images directly from their CDN.
+        // The server-side optimizer can hang for seconds when the dev host
+        // cannot reach Cloudinary, delaying every image request and flooding
+        // the console with repeated optimizer failures.
+        unoptimized: process.env.NODE_ENV === 'development',
         remotePatterns: [
             {
                 protocol: 'https',

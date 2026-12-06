@@ -811,6 +811,14 @@ export const AppContextProvider = (props) => {
             }, 4000)
         }
 
+        // Button-driven navigation does not get Next Link's automatic
+        // viewport prefetch. Start the route request before pushing so the
+        // loading boundary can resolve from the router cache when possible.
+        try {
+            router.prefetch(nextHref)
+        } catch {
+            // Navigation still works if the speculative request cannot start.
+        }
         router.push(nextHref, { scroll })
     }
 

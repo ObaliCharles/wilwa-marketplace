@@ -17,19 +17,19 @@ const CategoryTile = ({ label, icon, imageUrl, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="group flex min-h-[6.4rem] min-w-0 flex-col items-center justify-center gap-1.5 rounded-[1.05rem] border border-[#f1eeec] bg-white px-2 py-2 text-center shadow-[0_3px_11px_rgba(23,36,58,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-100 hover:shadow-[0_7px_16px_rgba(23,36,58,0.085)] active:scale-[0.98]"
+    className="group flex h-[7rem] min-w-0 flex-col items-center justify-between rounded-[1.05rem] border border-[#f1eeec] bg-white px-1 pb-1 pt-1.5 text-center shadow-[0_3px_11px_rgba(23,36,58,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(23,36,58,0.085)] active:scale-[0.98]"
   >
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[0.9rem] bg-[#fff5ed] p-1.5 transition-colors group-hover:bg-[#ffecdc]">
+    <span className="flex h-[4.4rem] w-full items-center justify-center p-1">
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="" className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105" loading="lazy" decoding="async" />
+        <img src={imageUrl} alt={label} className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105" loading="eager" fetchPriority="high" decoding="async" />
       ) : (
-        <span className="flex h-full w-full items-center justify-center text-xl text-[#17243a]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff2e7] text-xl text-[#17243a]">
           {icon || "🏷️"}
         </span>
       )}
     </span>
-    <span className="line-clamp-2 min-h-[1.9rem] w-full break-words text-center text-[10.5px] font-semibold leading-[0.95rem] text-[#17243a]">
+    <span className="line-clamp-2 min-h-6 px-0.5 text-center text-[10.5px] font-semibold leading-[0.85rem] text-[#17243a]">
       {label}
     </span>
   </button>
@@ -220,7 +220,7 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
                 </div>
 
                 <div className="py-1.5">
-                  <div className="grid grid-cols-2 gap-2 min-[390px]:grid-cols-3">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {currentSubcategories.map((subcategory) => (
                       <CategoryTile
                         key={subcategory._id}
