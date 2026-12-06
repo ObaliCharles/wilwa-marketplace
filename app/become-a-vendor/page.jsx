@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import axios from "axios";
 import toast from "react-hot-toast";
 import Navbar from "@/components/Navbar";
@@ -14,22 +15,7 @@ import { ugandaRegions } from "@/lib/ugandaLocations";
 // on the seller landing page was unreachable for exactly the people who
 // needed it. This route is open to everyone.
 
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    store: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
-    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
-    box: "M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9",
-    check: "m5 13 4 4L19 7",
-    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
-    growth: "m4 17 5-5 3 3 7-7m0 0h-4m4 0v4",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => <MarketplaceIcon type={type} className={className} />;
 
 const emptyApplication = {
   fullName: "",
@@ -113,18 +99,18 @@ const BecomeVendorPage = () => {
 
   return (
     <>
-      <Navbar hideMobileHeader mobilePageTitle="Become a Vendor" showMobilePageSearch={false} />
-      <main className="min-h-screen bg-[#f7f8fb] px-3 pb-10 pt-3 sm:px-6 md:pt-6">
+      <Navbar hideMobileHeader mobilePageTitle="Become a Vendor" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
+      <main className="min-h-screen bg-[#fffaf6] px-3 pb-10 pt-3 sm:px-6 md:pt-6">
         <div className="mx-auto max-w-4xl">
           <header className="mb-4">
-            <h1 className="text-xl font-extrabold tracking-tight text-gray-950 sm:text-2xl">Become a Vendor</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-[#17243a] sm:text-2xl">Become a Vendor</h1>
             <p className="mt-1 text-[12.5px] leading-5 text-gray-500">
               Tell us about your business and our team will review your application.
             </p>
           </header>
 
           {isSeller ? (
-            <section className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-gray-100">
+            <section className="rounded-[1.5rem] bg-white p-6 text-center shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                 <Icon type="check" className="h-6 w-6" />
               </span>
@@ -139,7 +125,7 @@ const BecomeVendorPage = () => {
               </button>
             </section>
           ) : submitted ? (
-            <section className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-gray-100">
+            <section className="rounded-[1.5rem] bg-white p-6 text-center shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                 <Icon type="check" className="h-6 w-6" />
               </span>
@@ -167,7 +153,7 @@ const BecomeVendorPage = () => {
           ) : (
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
               <form onSubmit={handleSubmit} className="space-y-3">
-                <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
+                <section className="rounded-2xl bg-white p-4 shadow-[0_7px_22px_rgba(23,36,58,0.055)]">
                   <div className="mb-3.5 flex items-center gap-2">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
                       <Icon type="user" className="h-[18px] w-[18px]" />
@@ -207,7 +193,7 @@ const BecomeVendorPage = () => {
                   </div>
                 </section>
 
-                <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
+                <section className="rounded-2xl bg-white p-4 shadow-[0_7px_22px_rgba(23,36,58,0.055)]">
                   <div className="mb-3.5 flex items-center gap-2">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
                       <Icon type="store" className="h-[18px] w-[18px]" />
@@ -292,7 +278,7 @@ const BecomeVendorPage = () => {
                 </div>
               </form>
 
-              <aside className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100 lg:sticky lg:top-6">
+              <aside className="rounded-2xl bg-white p-4 shadow-[0_7px_22px_rgba(23,36,58,0.055)] lg:sticky lg:top-6">
                 <h2 className="text-[14px] font-extrabold text-gray-950">Why sell with us</h2>
                 <ul className="mt-3 space-y-3">
                   {benefits.map((benefit) => (

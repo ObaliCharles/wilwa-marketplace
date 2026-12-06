@@ -66,7 +66,7 @@ const AboutPage = async () => {
 
   return (
     <>
-      <Navbar hideMobileHeader mobilePageTitle="About Us" showMobilePageSearch={false} />
+      <Navbar hideMobileHeader mobilePageTitle="About Us" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
       <AboutPageContent about={siteContent.aboutPage} testimonials={testimonials} />
       <Footer />
     </>

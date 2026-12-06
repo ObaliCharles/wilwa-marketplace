@@ -16,7 +16,7 @@ const CategoriesPage = async () => {
 
   return (
     <>
-      <Navbar hideMobileHeader />
+      <Navbar hideMobileHeader mobilePageTitle="Categories" mobilePageHeaderVariant="directory" />
       <CategoryBrowserPage initialProducts={initialProducts} />
       <div className="hidden lg:block">
         <Footer />

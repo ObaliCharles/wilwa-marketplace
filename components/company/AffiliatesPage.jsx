@@ -1,6 +1,7 @@
 'use client'
 
 import React from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import { useAppContext } from "@/context/AppContext";
 
 // There is no self-serve affiliate dashboard or referral tracking in the
@@ -9,25 +10,7 @@ import { useAppContext } from "@/context/AppContext";
 // says plainly that the automated version is not live.
 const PARTNERS_EMAIL = "support@wilwa.ug";
 
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    creator: "M15 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0Zm5 12a8 8 0 0 0-16 0M18 5h4m-2-2v4",
-    store: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
-    community: "M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 8a6 6 0 0 1 12 0m2.5-14.6a3.5 3.5 0 0 1 0 6.8M18 20a6 6 0 0 0-2-4.5",
-    business: "M4 21V6l7-3v18M11 21h9V10h-9M7 9h.01M7 13h.01M7 17h.01",
-    mail: "M3.5 6.5h17v11h-17v-11Zm0 0 8.5 6.5 8.5-6.5",
-    whatsapp: "M20 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.3A8 8 0 1 1 20 12Zm-11-3.2c1 3.6 2.6 5.2 6.2 6.2l1-1.4 2 .9v1.3c-3.9.5-7.5-3.1-8-7h1.4l.9 2-1.5 1",
-    check: "m5 13 4 4L19 7",
-    info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13h.01M12 11v6",
-    chevron: "m9 6 6 6-6 6",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => <MarketplaceIcon type={type} className={className} />;
 
 const partnerTypes = [
   {
@@ -89,7 +72,7 @@ const AffiliatesPage = () => {
   const { navigate } = useAppContext();
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] pb-10">
+    <main className="min-h-screen bg-[#fffaf6] pb-10">
       {/* Hero ------------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 px-4 pb-8 pt-7 text-white sm:px-6 md:pb-12 md:pt-12">
         <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10" aria-hidden="true" />
@@ -155,7 +138,7 @@ const AffiliatesPage = () => {
               <h2 className="mt-3 text-[13.5px] font-bold text-gray-950">{type.title}</h2>
               <p className="mt-1 flex-1 text-[12.5px] leading-[19px] text-gray-600">{type.body}</p>
 
-              <p className="mt-2.5 rounded-xl bg-gray-50 px-3 py-2 text-[11.5px] leading-[17px] text-gray-500 ring-1 ring-gray-100">
+              <p className="mt-2.5 rounded-xl bg-gray-50 px-3 py-2 text-[11.5px] leading-[17px] text-gray-500">
                 {type.fit}
               </p>
 

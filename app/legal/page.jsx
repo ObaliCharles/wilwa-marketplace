@@ -11,7 +11,7 @@ export const metadata = {
 const LegalPage = () => {
   return (
     <>
-      <Navbar />
+      <Navbar hideMobileHeader mobilePageTitle="Legal Center" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
       <LegalCenterPage />
       <Footer />
     </>

@@ -3,13 +3,13 @@
 /* eslint-disable @next/next/no-img-element */
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { assets } from "@/assets/assets";
+import { assets, CartIcon } from "@/assets/assets";
 import { useAppContext } from "@/context/AppContext";
 import CategoryLineIcon from "@/components/CategoryLineIcon";
 import CategoryMegaMenu from "@/components/CategoryMegaMenu";
 import Skeleton from "@/components/Skeleton";
 import { resolveSiteContent } from "@/lib/defaultSiteContent";
-import { buildTopCategoryRail, categoryMatchesSelection, TOP_RAIL_PARENT } from "@/lib/marketplaceCategories";
+import { buildTopCategoryRail, categoryMatchesSelection, TOP_RAIL_PARENT, homeCategoryValues, getCategoryMeta } from "@/lib/marketplaceCategories";
 import { getProductActivitySnapshot, sortProductsForLiveShowcase } from "@/lib/liveCommerce";
 import { getProductStockSnapshot } from "@/lib/productStock";
 import { getRecentlyViewedIds } from "@/lib/recentlyViewed";
@@ -23,8 +23,13 @@ const ProductStripRail = ({ title, products, navigate, prefetchRoute, formatCurr
   if (!products.length) return null;
   return (
     <section className={className}>
-      <h2 className="mb-3 text-base font-bold text-gray-950 md:text-lg">{title}</h2>
-      <div className="scrollbar-none flex gap-2.5 overflow-x-auto pb-1">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fff0e5] text-[#f36a0a]" aria-hidden="true">
+          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none"><path d="M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </span>
+        <h2 className="text-[15px] font-bold tracking-[-0.02em] text-[#17243a] md:text-lg">{title}</h2>
+      </div>
+      <div className="scrollbar-none flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1">
         {products.map((product) => (
           <button
             key={`strip-${product._id}`}
@@ -32,13 +37,19 @@ const ProductStripRail = ({ title, products, navigate, prefetchRoute, formatCurr
             onClick={() => navigate(`/product/${product._id}`)}
             onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
             onFocus={() => prefetchRoute(`/product/${product._id}`)}
-            className="w-[7.2rem] shrink-0 rounded-xl bg-white p-2 text-left shadow-sm ring-1 ring-gray-100 transition hover:shadow-md md:w-[8.5rem]"
+            className="group flex h-[5.25rem] w-[14rem] shrink-0 snap-start items-center gap-2.5 rounded-2xl bg-white p-2 text-left shadow-[0_4px_16px_rgba(23,36,58,0.07)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_9px_22px_rgba(23,36,58,0.11)] md:h-[5.75rem] md:w-[16rem]"
           >
-            <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-gray-50">
-              <ProductImage product={product} alt={product.name} width={130} height={130} className="h-full w-full object-contain p-1" />
+            <span className="flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#fafafa] p-1">
+              <ProductImage product={product} alt={product.name} width={130} height={130} className="h-full w-full object-contain" />
             </span>
-            <span className="mt-1.5 line-clamp-2 min-h-[1.9rem] text-[11px] font-semibold leading-[0.95rem] text-gray-900">{product.name}</span>
-            <span className="block text-[11.5px] font-bold text-gray-950">{formatCurrency(getPriceValue(product.offerPrice || product.price))}</span>
+            <span className="flex min-w-0 flex-1 flex-col self-stretch py-1">
+              <span className="line-clamp-2 min-h-8 text-[11px] font-semibold leading-4 text-[#17243a] md:text-xs">{product.name}</span>
+              <span className="mt-auto flex min-w-0 items-baseline gap-1.5">
+                <span className="truncate text-[12px] font-extrabold text-[#f36a0a]">{formatCurrency(getPriceValue(product.offerPrice || product.price))}</span>
+                {product.price > product.offerPrice ? <span className="truncate text-[10px] text-gray-400 line-through">{formatCurrency(getPriceValue(product.price))}</span> : null}
+              </span>
+            </span>
+            <svg className="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-[#f36a0a]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
           </button>
         ))}
       </div>
@@ -78,25 +89,25 @@ const BannerSlideshow = ({ banners, navigate, className = "" }) => {
   const activeBanner = items[slideIndex % items.length];
 
   return (
-    <section className={`-mx-3 overflow-hidden bg-gradient-to-br from-gray-950 via-orange-950 to-orange-600 px-3 py-4 text-white shadow-[0_18px_40px_rgba(234,88,12,0.18)] ${className}`}>
+    <section className={`-mx-3 overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#fff4e8] via-[#ffe8d2] to-[#ffd5ae] px-3 py-3.5 text-[#17233e] shadow-[0_12px_28px_rgba(200,91,24,0.12)] ring-1 ring-orange-100 ${className}`}>
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-200">Offers</p>
-          <h2 className="mt-0.5 text-lg font-black leading-tight">Fresh deals for you</h2>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-700">Offers</p>
+          <h2 className="mt-0.5 text-lg font-black leading-tight text-[#17233e]">Fresh deals for you</h2>
         </div>
-        <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
+        <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-orange-700 shadow-sm ring-1 ring-orange-100">
           View all
         </button>
       </div>
-      <div className="rounded-2xl bg-white/10 p-2 shadow-inner ring-1 ring-white/10 backdrop-blur-sm">
+      <div className="rounded-2xl bg-white/75 p-1.5 shadow-sm ring-1 ring-white">
         <div className="overflow-hidden rounded-xl">
           <button
             key={activeBanner._id || activeBanner.imageUrl}
             type="button"
             onClick={() => navigate(getContentHref(activeBanner, "/all-products"))}
-            className="kw-banner-slide relative block aspect-[2.08/1] w-full overflow-hidden rounded-xl bg-white/10 shadow-sm"
+            className="kw-banner-slide relative block w-full overflow-hidden rounded-[1.1rem] bg-white shadow-sm"
           >
-            <ContentImage src={activeBanner.imageUrl} alt={activeBanner.title || "Promotion"} width={720} height={343} className="h-full w-full object-cover" />
+            <ContentImage src={activeBanner.imageUrl} alt={activeBanner.title || "Promotion"} width={720} height={343} fit="natural" className="w-full bg-white" />
           </button>
         </div>
         {items.length > 1 ? (
@@ -104,7 +115,7 @@ const BannerSlideshow = ({ banners, navigate, className = "" }) => {
             {items.map((item, index) => (
               <span
                 key={`slide-dot-${item._id || item.imageUrl}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${index === slideIndex % items.length ? "w-5 bg-white" : "w-1.5 bg-white/35"}`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${index === slideIndex % items.length ? "w-5 bg-orange-600" : "w-1.5 bg-orange-200"}`}
               />
             ))}
           </div>
@@ -194,7 +205,7 @@ const ProductImage = ({ product, alt, className, width, height, priority = false
   );
 };
 
-const ContentImage = ({ src, alt, className, width, height, priority = false }) => {
+const ContentImage = ({ src, alt, className, width, height, priority = false, fit = "cover" }) => {
   const fallbackImage = assets.upload_area;
   const [imageSrc, setImageSrc] = useState(src || fallbackImage);
   const [loaded, setLoaded] = useImageLoadState(imageSrc);
@@ -211,7 +222,7 @@ const ContentImage = ({ src, alt, className, width, height, priority = false }) 
         alt={alt || "Wilwa offer"}
         width={width}
         height={height}
-        className="relative z-0 h-full w-full object-cover"
+        className={`relative z-0 w-full ${fit === "natural" ? "h-auto object-contain" : `h-full ${fit === "contain" ? "object-contain" : "object-cover"}`}`}
         priority={priority}
         onLoad={() => setLoaded(true)}
         onError={() => {
@@ -230,6 +241,7 @@ const HeartGlyph = ({ filled = false, className = "h-4 w-4" }) => (
 );
 
 const UtilityIcon = ({ type }) => {
+  if (type === "cart") return <CartIcon className="h-5 w-5" />;
   const paths = {
     delivery: "M4 7h10v9H4V7Zm10 3h3l3 3v3h-6v-6ZM7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
     returns: "M4 7v5h5M20 17v-5h-5M6.4 9A7 7 0 0 1 18 7.8M17.6 15A7 7 0 0 1 6 16.2",
@@ -239,7 +251,6 @@ const UtilityIcon = ({ type }) => {
     mail: "M4 6h16v12H4V6Zm0 1 8 6 8-6",
     bolt: "m13 2-8 12h6l-1 8 8-12h-6l1-8Z",
     gift: "M20 10v10H4V10m16 0H4m8 0v10M7.5 6.5A2.5 2.5 0 0 0 12 8a2.5 2.5 0 1 0-4.5-1.5Zm9 0A2.5 2.5 0 0 1 12 8a2.5 2.5 0 1 1 4.5-1.5Z",
-    cart: "M3 4h2.4l2 10.1a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 1.9-1.5L20 8H6.2M10 20h.01M17 20h.01",
     badge: "M12 3.5 14.2 6l3.3.2.2 3.3L20 12l-2.3 2.5-.2 3.3-3.3.2L12 20.5 9.8 18l-3.3-.2-.2-3.3L4 12l2.3-2.5.2-3.3L9.8 6 12 3.5Zm-2.4 8.7 1.6 1.6 3.4-3.7",
   };
 
@@ -262,17 +273,33 @@ const Price = ({ product, className = "" }) => {
   return <span className={`font-bold text-orange-600 ${className}`}>{formatCurrency(price)}</span>;
 };
 
-const SectionHeader = ({ title, onViewAll }) => (
+const SectionHeader = ({ title, onViewAll, accent = "bg-[#f36a0a]", linkAccent = "text-[#f36a0a]" }) => (
   <div className="mb-3 flex items-center justify-between gap-3">
     <h2 className="flex min-w-0 items-center gap-2 text-base font-extrabold tracking-tight text-[#111827]">
-      <span className="h-5 w-1 shrink-0 rounded-full bg-[#f36a0a]" aria-hidden="true" />
+      <span className={`h-5 w-1 shrink-0 rounded-full ${accent}`} aria-hidden="true" />
       <span className="truncate">{title}</span>
     </h2>
-    <button type="button" onClick={onViewAll} className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#f36a0a]">
+    <button type="button" onClick={onViewAll} className={`inline-flex shrink-0 items-center gap-1 text-xs font-bold ${linkAccent}`}>
       View all <ChevronRight />
     </button>
   </div>
 );
+
+const categoryShelfStyles = {
+  Fashion: { shell: "bg-orange-50/70", accent: "bg-orange-500", link: "text-orange-600", plus: "from-orange-500 to-orange-700" },
+  "Beauty & Cosmetics": { shell: "bg-rose-50/70", accent: "bg-rose-500", link: "text-rose-600", plus: "from-rose-500 to-rose-700" },
+  "Home & Living": { shell: "bg-emerald-50/70", accent: "bg-emerald-500", link: "text-emerald-700", plus: "from-emerald-500 to-emerald-700" },
+  "Phones & Tablets": { shell: "bg-sky-50/70", accent: "bg-sky-500", link: "text-sky-700", plus: "from-sky-500 to-sky-700" },
+  "Computers & Electronics": { shell: "bg-indigo-50/70", accent: "bg-indigo-500", link: "text-indigo-700", plus: "from-indigo-500 to-indigo-700" },
+  Audio: { shell: "bg-violet-50/70", accent: "bg-violet-500", link: "text-violet-700", plus: "from-violet-500 to-violet-700" },
+  "Watches & Wearables": { shell: "bg-cyan-50/70", accent: "bg-cyan-500", link: "text-cyan-700", plus: "from-cyan-500 to-cyan-700" },
+  Accessories: { shell: "bg-fuchsia-50/70", accent: "bg-fuchsia-500", link: "text-fuchsia-700", plus: "from-fuchsia-500 to-fuchsia-700" },
+  Appliances: { shell: "bg-teal-50/70", accent: "bg-teal-500", link: "text-teal-700", plus: "from-teal-500 to-teal-700" },
+  "Sports & Outdoors": { shell: "bg-lime-50/80", accent: "bg-lime-600", link: "text-lime-700", plus: "from-lime-500 to-lime-700" },
+  "Health & Personal Care": { shell: "bg-green-50/70", accent: "bg-green-500", link: "text-green-700", plus: "from-green-500 to-green-700" },
+  "Baby Products": { shell: "bg-pink-50/70", accent: "bg-pink-500", link: "text-pink-700", plus: "from-pink-500 to-pink-700" },
+  "Office & Stationery": { shell: "bg-blue-50/70", accent: "bg-blue-500", link: "text-blue-700", plus: "from-blue-500 to-blue-700" },
+};
 
 function getContentHref(item, fallback = "/all-products") {
   if (item?.linkType === "category" && item.category) {
@@ -439,18 +466,19 @@ const MobileRoundCategory = ({ label, category, icon, imageUrl, navigate }) => {
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="group relative h-[5.1rem] w-[7.4rem] shrink-0 overflow-hidden rounded-xl bg-[#fff3e9] text-center shadow-sm ring-1 ring-orange-100/70"
+      className="group flex h-[6.25rem] w-[5rem] shrink-0 flex-col items-center justify-between rounded-[1.25rem] bg-gradient-to-br from-[#fff8f3] to-[#ffede2] px-2 py-2 text-center shadow-[0_6px_18px_rgba(120,53,15,0.08)]"
     >
-      <span className="flex h-full w-full items-center justify-center overflow-hidden text-2xl">
+      <span className="flex h-[3.65rem] w-full items-center justify-center overflow-hidden rounded-[1rem] bg-[#ffe5d1] text-2xl transition group-hover:-translate-y-0.5">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt={label} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="eager" fetchPriority="high" decoding="async" />
+          <img src={imageUrl} alt={label} className="h-full w-full scale-110 object-contain transition-transform duration-300 group-hover:scale-[1.18]" loading="eager" fetchPriority="high" decoding="async" />
         ) : icon ? (
           <span aria-hidden="true">{icon}</span>
         ) : (
           <CategoryLineIcon category={category} className="h-5 w-5 text-gray-700" />
         )}
       </span>
+      <span className="w-full truncate text-[11px] font-semibold leading-3.5 text-[#27334b]">{label}</span>
     </button>
   );
 };
@@ -519,12 +547,12 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
     <button
       type="button"
       onClick={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)}
-      className="flex h-[4.75rem] w-[calc((100vw-3.75rem)/6)] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl bg-white px-1 py-1 text-center shadow-[0_5px_16px_rgba(15,23,42,0.07)] ring-1 ring-gray-100"
+      className="flex h-[4.75rem] w-[calc((100vw-3.75rem)/6)] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-xl bg-white/90 px-1 py-1 text-center shadow-[0_5px_16px_rgba(15,23,42,0.06)]"
     >
-      <span className="relative flex h-8 w-full items-center justify-center rounded-lg bg-[#fff5ee]">
+      <span className="relative flex h-8 w-full items-center justify-center bg-transparent">
         {imageUrl ? (
           // Admin-uploaded PNG icon (set from Admin -> Categories -> Top Categories)
-          <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
+            <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
         ) : product ? (
           <ProductImage product={product} alt={label} width={86} height={62} className="h-full w-full object-contain" />
         ) : icon ? (
@@ -538,26 +566,28 @@ const MobileTopCategory = ({ label, category, imageUrl, icon, products, navigate
           </span>
         ) : null}
       </span>
-      <span className="mt-2 line-clamp-2 text-[10px] font-bold leading-3 text-gray-950">{label}</span>
+      <span className="mt-1.5 line-clamp-2 text-[10px] font-medium leading-[1.15] text-slate-700">{label}</span>
     </button>
   );
 };
 
 const FLASH_CARD_BACKGROUNDS = [
-  "bg-gradient-to-br from-orange-300/90 via-amber-200 to-orange-100",
-  "bg-gradient-to-br from-rose-300/90 via-pink-200 to-rose-100",
-  "bg-gradient-to-br from-violet-300/85 via-purple-200 to-violet-100",
-  "bg-gradient-to-br from-sky-300/85 via-cyan-200 to-sky-100",
-  "bg-gradient-to-br from-amber-300/90 via-yellow-200 to-amber-100",
-  "bg-gradient-to-br from-fuchsia-300/85 via-pink-200 to-fuchsia-100",
+  "bg-gradient-to-br from-[#fff2e5] via-[#fffaf4] to-[#ffe4cc]",
+  "bg-gradient-to-br from-[#fff0ed] via-[#fff9f6] to-[#ffe0d3]",
+  "bg-gradient-to-br from-[#fff6e8] via-[#fffdf7] to-[#ffe9c9]",
+  "bg-gradient-to-br from-[#fff1e6] via-[#fffaf7] to-[#ffe6d8]",
+  "bg-gradient-to-br from-[#fff5e8] via-[#fffaf3] to-[#ffe8d2]",
+  "bg-gradient-to-br from-[#fff0eb] via-[#fff9f5] to-[#ffdfce]",
 ];
 
 const getFlashCardBackground = (index = 0) => FLASH_CARD_BACKGROUNDS[index % FLASH_CARD_BACKGROUNDS.length];
 
-const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, cardIndex = 0 }) => {
+const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, addToCart }) => {
   const originalPrice = getPriceValue(product.price);
   const offerPrice = getPriceValue(product.offerPrice || product.price);
   const [liked, setLiked] = useState(Boolean(product.likedByCurrentUser));
+  const [adding, setAdding] = useState(false);
+  const [plusRoll, setPlusRoll] = useState(0);
 
   useEffect(() => {
     setLiked(Boolean(product.likedByCurrentUser));
@@ -572,13 +602,27 @@ const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, tog
     else if (typeof result.product?.likedByCurrentUser === "boolean") setLiked(result.product.likedByCurrentUser);
   };
 
+  const addProduct = async (event) => {
+    event.stopPropagation();
+    if (adding) return;
+    setPlusRoll((tick) => tick + 1);
+    setAdding(true);
+    try {
+      await addToCart?.(product._id);
+    } finally {
+      setAdding(false);
+    }
+  };
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/product/${product._id}`); } }}
       onClick={() => navigate(`/product/${product._id}`)}
       onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
       onFocus={() => prefetchRoute(`/product/${product._id}`)}
-      className="relative isolate w-[calc((100vw-3.5rem)/4)] max-w-[10rem] shrink-0 rounded-lg bg-white p-1 text-left text-gray-950 shadow-[0_5px_16px_rgba(0,0,0,0.16)] ring-1 ring-white/10 interactive-lift"
+      className="relative isolate flex h-full min-w-0 flex-col rounded-[1.5rem] bg-white p-2.5 text-left text-gray-950 shadow-[0_10px_28px_rgba(28,42,64,0.08)] interactive-lift"
     >
       {getDisplayDiscountPercent(product) ? <span className="absolute left-2 top-2 z-20 rounded-md bg-[#f36a0a] px-1.5 py-0.5 text-[10px] font-bold text-white">
         -{getDisplayDiscountPercent(product)}%
@@ -586,20 +630,39 @@ const MobileFlashCard = ({ product, navigate, prefetchRoute, formatCurrency, tog
       <span onClick={likeProduct} className={`absolute right-2 top-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-sm ${liked ? "text-red-600" : "text-gray-500"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className="relative z-0 flex aspect-[1.8/1] items-center justify-center rounded-lg bg-[#fff7f2] p-1">
+      <span className="relative z-0 flex aspect-square items-center justify-center rounded-[1.1rem] bg-white/85 p-2">
         <ProductImage product={product} alt={product.name} width={150} height={150} className="h-full w-full object-contain" />
       </span>
-      <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950">{product.name}</span>
-      <span className="mt-0.5 block truncate text-[10px] font-extrabold text-[#f36a0a]">{formatCurrency(offerPrice)}</span>
-      {originalPrice > offerPrice ? <span className="block truncate text-[9px] text-gray-500 line-through">{formatCurrency(originalPrice)}</span> : null}
-    </button>
+      <span className="mt-2 line-clamp-2 min-h-8 text-[12px] font-semibold leading-4 text-gray-950">{product.name}</span>
+      <span className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+        <span className="truncate text-[15px] font-black text-[#f36a0a]">{formatCurrency(offerPrice)}</span>
+        {originalPrice > offerPrice ? <span className="truncate text-[10px] text-gray-400 line-through">{formatCurrency(originalPrice)}</span> : null}
+      </span>
+      <button type="button" onClick={addProduct} disabled={adding} aria-busy={adding} className="mt-auto flex min-h-10 w-full items-center justify-between rounded-full bg-gradient-to-r from-[#fff0e4] to-[#ffe7d3] px-2.5 pl-3 text-xs font-bold text-[#17233e] transition hover:from-[#ffe6d4]">
+        <span className="flex-1 text-center">Add to Cart</span>
+        <span key={plusRoll} className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-sm ${plusRoll ? "animate-plus-roll" : ""}`}><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></span>
+      </button>
+    </div>
   );
 };
 
-const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, compact = false }) => {
+const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, toggleProductLike, compact = false, addToCart, plusColor }) => {
   const originalPrice = getPriceValue(product.price);
   const offerPrice = getPriceValue(product.offerPrice || product.price);
   const [liked, setLiked] = useState(Boolean(product.likedByCurrentUser));
+  const [adding, setAdding] = useState(false);
+  const [addPulse, setAddPulse] = useState(0);
+  const add = async (event) => {
+    event.stopPropagation();
+    if (adding) return;
+    setAddPulse((pulse) => pulse + 1);
+    setAdding(true);
+    try {
+      await addToCart?.(product._id);
+    } finally {
+      setAdding(false);
+    }
+  };
 
   useEffect(() => {
     setLiked(Boolean(product.likedByCurrentUser));
@@ -615,25 +678,28 @@ const MobileProductCard = ({ product, navigate, prefetchRoute, formatCurrency, t
   };
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); navigate(`/product/${product._id}`); } }}
       onClick={() => navigate(`/product/${product._id}`)}
       onMouseEnter={() => prefetchRoute(`/product/${product._id}`)}
       onFocus={() => prefetchRoute(`/product/${product._id}`)}
-      className={`relative isolate flex h-full min-w-0 flex-col border border-orange-100/80 bg-white text-left shadow-[0_5px_16px_rgba(15,23,42,0.08)] transition active:scale-[0.99] ${compact ? "rounded-lg p-1" : "rounded-xl p-1 sm:p-2"}`}
+      className={`relative isolate flex h-full min-w-0 flex-col bg-white text-left ${compact ? "rounded-lg p-1 shadow-[0_5px_16px_rgba(15,23,42,0.08)]" : "rounded-[1.2rem] p-2.5 shadow-[0_10px_28px_rgba(28,42,64,0.08)]"}`}
     >
       <span onClick={likeProduct} className={`absolute right-1.5 top-1.5 z-20 flex items-center justify-center rounded-full bg-white/95 shadow-sm ${compact ? "h-5 w-5" : "h-6 w-6"} ${liked ? "text-red-600" : "text-gray-400"}`}>
         <HeartGlyph filled={liked} />
       </span>
-      <span className={`relative z-0 flex items-center justify-center rounded-lg bg-[#fff7f2] ${compact ? "aspect-square" : "aspect-[1.8/1]"}`}>
-        <ProductImage product={product} alt={product.name} width={190} height={170} className="h-full w-full object-contain p-1.5" />
+      <span className={`relative z-0 flex items-center justify-center overflow-hidden bg-white ${compact ? "aspect-square rounded-lg" : "aspect-[1.12/1] rounded-xl"}`}>
+        <ProductImage product={product} alt={product.name} width={240} height={220} className="h-full w-full object-contain" />
+        {!compact ? <span className={`absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br ${plusColor || "from-[#ff7a1a] to-[#e85d04]"} text-white shadow-[0_4px_12px_rgba(28,42,64,0.2)]`}><button type="button" onClick={add} disabled={adding} aria-label={`Add ${product.name} to cart`} className="flex h-full w-full items-center justify-center rounded-full transition-transform duration-200 hover:brightness-105 active:scale-90 disabled:opacity-70"><svg key={addPulse} className={`h-4 w-4 ${addPulse ? "animate-cart-bump" : ""}`} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg></button></span> : null}
       </span>
-      {!compact ? <span className="mt-1 line-clamp-1 min-h-3 text-[10px] font-semibold leading-3 text-gray-950 sm:text-xs">{product.name}</span> : null}
+      {!compact ? <span className="mt-2 line-clamp-2 min-h-10 text-[14px] font-semibold leading-[1.2rem] text-[#111b3a]">{product.name}</span> : null}
       <span className="mt-auto flex min-w-0 flex-wrap items-baseline gap-x-1 pt-1.5">
-        <span className={`truncate font-extrabold text-[#f36a0a] ${compact ? "text-[9px]" : "text-[11px] sm:text-sm"}`}>{formatCurrency(offerPrice)}</span>
-        {!compact && originalPrice > offerPrice ? <span className="truncate text-[9px] text-gray-400 line-through">{formatCurrency(originalPrice)}</span> : null}
+        <span className={`truncate font-black text-[#f36a0a] ${compact ? "text-[9px]" : "text-[18px] leading-tight"}`}>{formatCurrency(offerPrice)}</span>
+        {!compact && originalPrice > offerPrice ? <span className="truncate text-[11px] text-gray-400 line-through">{formatCurrency(originalPrice)}</span> : null}
       </span>
-    </button>
+    </div>
   );
 };
 
@@ -649,6 +715,7 @@ const MobileHome = ({
   dealProducts,
   recommendedProducts,
   sortedProducts,
+  categoryShelfProducts = sortedProducts,
   storeCards,
   storeLoadMoreRef,
   dealDeadline = 0,
@@ -656,12 +723,12 @@ const MobileHome = ({
   recentlyViewedProducts = [],
   brands = [],
   brandShowcases = [],
+  addToCart,
   navigate,
   prefetchRoute,
   formatCurrency,
   toggleProductLike,
 }) => {
-  const heroFallback = sortedProducts[0];
   const activeDealIndex = activePromo?._activeDealIndex || 0;
   // No fallback to an arbitrary product. Deal of the Day only shows when a
   // real active flash deal exists, otherwise the section is hidden.
@@ -740,38 +807,55 @@ const MobileHome = ({
         <PromoPlaceholder navigate={navigate} className="aspect-[2.9/1] w-full rounded-[1.35rem] shadow-sm" />
       )}
 
-      <section className="-mx-3 mt-3 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Shop by category">
-        <div className="flex gap-2 pb-1">
+      <section className="-mx-3 mt-3 overflow-x-auto bg-white px-3 pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Shop by category">
+        <div className="flex gap-2.5 pb-1">
           {categoryTiles.map((category) => (
             <MobileRoundCategory key={category.value} label={category.label} category={category.value} icon={category.icon} imageUrl={category.imageUrl} navigate={navigate} />
           ))}
-          <button type="button" onClick={() => navigate("/categories")} aria-label="More categories" className="relative h-[5.1rem] w-[7.4rem] shrink-0 overflow-hidden rounded-xl bg-[#dfe8f1] text-[#172b4d] shadow-sm ring-1 ring-[#dbe4ee]">
-            <span className="flex h-full items-center justify-center"><UtilityIcon type="grid" /></span>
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#172b4d]/85 to-transparent px-2 pb-1.5 pt-5 text-[10px] font-bold text-white">More</span>
+          <button type="button" onClick={() => navigate("/categories")} aria-label="More categories" className="flex h-[6.25rem] w-[5rem] shrink-0 flex-col items-center justify-between rounded-[1.25rem] bg-[#fff7f1] px-2 py-2 text-[#172b4d] shadow-[0_6px_18px_rgba(120,53,15,0.08)]">
+            <span className="flex h-[3.65rem] w-full items-center justify-center rounded-[1rem] bg-[#ffe5d1]"><UtilityIcon type="grid" /></span>
+            <span className="text-[11px] font-bold leading-3.5">More</span>
           </button>
         </div>
       </section>
 
       {dealProducts.length ? (
-        <section className="-mx-3 mt-4 rounded-2xl bg-gradient-to-br from-[#f7f9fc] via-[#eef3f8] to-[#e6edf5] px-3 py-3.5 text-[#172b4d] shadow-[0_10px_28px_rgba(30,58,92,0.10)] ring-1 ring-[#dce5ef]">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="flex items-center gap-1.5 text-lg font-extrabold text-[#f36a0a]">
-                <UtilityIcon type="bolt" />Flash Sale
-              </button>
-              <p className="mt-0.5 text-[11px] text-[#61718a]">Limited-time deals</p>
-            </div>
-            <div className="flex shrink-0 items-center">
-              {dealDeadline ? <FlashCountdown deadline={dealDeadline} size="sm" /> : null}
-            </div>
+        <section className="-mx-3 mt-0 bg-white px-3 pt-1 pb-2">
+          <div className="-mx-1 mb-3 grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-2 rounded-[1.8rem] bg-gradient-to-br from-[#fff2e5] via-[#fff5ed] to-[#ffe4d0] px-3 py-3.5 shadow-[0_10px_26px_rgba(206,99,27,0.12)]">
+            <button type="button" onClick={() => navigate("/all-products?filter=flash")} className="flex min-w-0 flex-col items-start text-left">
+              <span className="flex items-center gap-1.5 text-[27px] font-black leading-[0.96] tracking-tight text-[#17233e]">
+                <span className="text-orange-500 [&>svg]:h-8 [&>svg]:w-8"><UtilityIcon type="bolt" /></span>
+                <span>Flash<br /><span className="text-[#f36a0a]">Sale</span></span>
+              </span>
+              <span className="mt-2 text-[11px] font-medium text-[#76523b]">Limited-time deals</span>
+            </button>
+            {dealDeadline ? <FlashCountdown deadline={dealDeadline} size="sm" /> : null}
           </div>
-          <div className="-mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1">
+          <div className="grid grid-cols-2 gap-2.5">
             {dealProducts.slice(0, 6).map((product, index) => (
-              <MobileFlashCard key={`mobile-flash-${index}-${product._id || product.name}`} product={product} cardIndex={index} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
+              <MobileFlashCard key={`mobile-flash-${index}-${product._id || product.name}`} product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} addToCart={addToCart} />
             ))}
           </div>
         </section>
       ) : null}
+
+      {homeCategoryValues.map((category) => {
+        const categoryProducts = categoryShelfProducts.filter((product) => categoryMatchesSelection(product.category, category)).slice(0, 8);
+        if (!categoryProducts.length) return null;
+        const shelfStyle = categoryShelfStyles[category] || categoryShelfStyles.Fashion;
+        return (
+          <section key={`mobile-category-shelf-${category}`} className={`mt-5 -mx-1 min-w-0 overflow-hidden rounded-2xl px-3 py-3 shadow-[0_8px_22px_rgba(28,42,64,0.045)] ${shelfStyle.shell}`}>
+            <SectionHeader title={getCategoryMeta(category).label} accent={shelfStyle.accent} linkAccent={shelfStyle.link} onViewAll={() => navigate(`/all-products?category=${encodeURIComponent(category)}`)} />
+            <div className="flex min-w-0 snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {categoryProducts.map((product, index) => (
+                <div className="w-[42vw] max-w-[11rem] shrink-0 snap-start" key={`category-shelf-${category}-${product._id || index}`}>
+                  <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} addToCart={addToCart} plusColor={shelfStyle.plus} />
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
 
       <section className="mt-6">
         <SectionHeader title="Today's For You" onViewAll={() => navigate("/all-products")} />
@@ -789,8 +873,8 @@ const MobileHome = ({
         </div>
         <div className="-mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {discoveryProducts.slice(0, 4).map((product, index) => (
-            <div className="w-[42vw] max-w-[11rem] shrink-0 snap-start" key={`mobile-reco-${index}-${product._id || product.name}`}>
-              <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} />
+            <div className="w-[39vw] max-w-[10rem] shrink-0 snap-start" key={`mobile-reco-${index}-${product._id || product.name}`}>
+              <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} addToCart={addToCart} />
             </div>
           ))}
         </div>
@@ -869,26 +953,26 @@ const MobileHome = ({
               key={store.id}
               type="button"
               onClick={() => navigate(store.href)}
-              className="flex min-h-[4.25rem] w-[17rem] shrink-0 snap-start items-center gap-2 rounded-xl border border-orange-100/80 bg-[#fffaf7] p-2.5 text-left shadow-sm transition hover:border-orange-300 hover:shadow-md sm:w-auto sm:min-w-0"
+              className="group flex h-[3.5rem] w-[17rem] shrink-0 snap-start items-center gap-2 rounded-2xl border border-[#f0ece8]/80 bg-white p-1.5 text-left shadow-[0_4px_14px_rgba(23,36,58,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-100 hover:shadow-[0_9px_22px_rgba(23,36,58,0.09)] sm:w-auto sm:min-w-0"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#fff0e5] bg-[#fff8f2]">
                 {store.avatarUrl ? (
                   <img src={store.avatarUrl} alt={store.name} className="h-full w-full object-cover" />
                 ) : (
-                  <span className="text-sm font-black text-gray-700">{store.name.slice(0, 1)}</span>
+                  <span className="text-sm font-bold text-[#17243a]">{store.name.slice(0, 1)}</span>
                 )}
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1">
-                  <span className="block truncate text-[12px] font-extrabold text-gray-950">{store.name}</span>
-                  {store.isVerified ? <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-blue-500 text-[9px] font-black text-white" aria-label="Verified seller">✓</span> : null}
+              <span className="min-w-0 flex-1">
+                <span className="flex min-w-0 items-center gap-1">
+                  <span className="block truncate text-[12px] font-bold tracking-[-0.01em] text-[#17243a]">{store.name}</span>
+                  {store.isVerified ? <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#fff0e5] text-[9px] font-bold text-[#f36a0a]" aria-label="Verified seller">✓</span> : null}
                 </span>
-                <span className="mt-0.5 block truncate text-[11px] text-gray-500">
-                  {store.rating > 0 ? <><span className="text-orange-500">★</span> {store.rating.toFixed(1)}{store.reviewCount ? ` (${store.reviewCount} reviews)` : ""} · </> : null}
-                  {store.productCount} products
+                <span className="mt-0.5 flex items-center gap-1.5 truncate text-[10px] leading-none text-gray-500">
+                  {store.rating > 0 ? <span className="shrink-0"><span className="text-[#f36a0a]">★</span> {store.rating.toFixed(1)}</span> : null}
+                  <span className="truncate">{store.productCount} products{store.location ? ` · ${store.location}` : ""}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-[10px] text-gray-500">{store.location}</span>
               </span>
+              <svg className="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-[#f36a0a]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </button>
           ))}
         </div>
@@ -898,10 +982,10 @@ const MobileHome = ({
       {sortedProducts.length ? (
         <section className="mt-6">
           <SectionHeader title="More To Explore" onViewAll={() => navigate("/all-products")} />
-          <div className="scrollbar-none -mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
+          <div className="scrollbar-none -mx-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-3 pb-1">
             {sortedProducts.slice(0, feedCount).map((product, index) => (
-              <div key={`feed-${index}-${product._id || product.name}`} className="w-[calc((100vw-4.5rem)/6)] max-w-[7rem] shrink-0">
-                <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} compact />
+              <div key={`feed-${index}-${product._id || product.name}`} className="w-[45vw] max-w-[12rem] shrink-0 snap-start">
+                <MobileProductCard product={product} navigate={navigate} prefetchRoute={prefetchRoute} formatCurrency={formatCurrency} toggleProductLike={toggleProductLike} addToCart={addToCart} />
               </div>
             ))}
           </div>
@@ -1332,42 +1416,36 @@ const MarketingBannerGrid = ({ items, navigate, prefetchRoute, className = "" })
 
 const HomeStorefrontSkeleton = () => (
   <>
-    <main className="bg-[#fbfbfb] px-3 pb-8 pt-3 md:hidden" aria-hidden="true">
-      <Skeleton className="aspect-[2.08/1] w-full rounded-xl" />
-
-      <section className="mt-4 grid grid-cols-5 gap-x-2 gap-y-3">
+    <main className="bg-white px-3 pb-8 pt-3 md:hidden" aria-hidden="true">
+      <Skeleton className="aspect-[2.9/1] w-full rounded-[1.35rem]" />
+      <section className="-mx-3 mt-3 flex gap-2.5 overflow-hidden bg-white px-3 pt-3 pb-3">
         {Array.from({ length: 5 }).map((_, index) => (
-          <div key={`mobile-category-${index}`} className="flex flex-col items-center gap-2">
-            <Skeleton className="h-[3.35rem] w-[3.35rem] rounded-full" />
-            <Skeleton className="h-3 w-10 rounded-full" />
+          <div key={`mobile-category-${index}`} className="flex h-[6.25rem] w-[5rem] shrink-0 flex-col items-center justify-between rounded-[1.25rem] border border-orange-100/70 bg-orange-50/50 p-2">
+            <Skeleton className="h-[3.65rem] w-full rounded-[1rem]" />
+            <Skeleton className="h-3 w-12 rounded-full" />
           </div>
         ))}
       </section>
 
-      <section className="mt-4 grid grid-cols-2 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-100">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={`mobile-service-${index}`} className="flex items-center gap-2 px-2.5 py-3">
-            <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-3 w-20 rounded-full" />
-              <Skeleton className="h-2.5 w-24 rounded-full" />
-            </div>
+      <section className="-mx-3 mt-0 bg-white px-3 pt-1 pb-2">
+        <div className="-mx-1 mb-3 grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-2 rounded-[1.8rem] bg-orange-50 px-3 py-3.5">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-24 rounded-lg" />
+            <Skeleton className="h-3 w-24 rounded-full" />
           </div>
-        ))}
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-4 flex items-center justify-between">
-          <Skeleton className="h-6 w-28 rounded-xl" />
-          <Skeleton className="h-4 w-14 rounded-full" />
+          <div className="rounded-[1.3rem] bg-white/80 px-2.5 py-2">
+            <Skeleton className="mb-2 h-3 w-14 rounded-full" />
+            <div className="flex gap-1">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-9 min-w-0 flex-1 rounded-xl" />)}</div>
+          </div>
         </div>
-        <div className="-mx-4 flex gap-3 overflow-hidden px-4 pb-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={`mobile-flash-${index}`} className="w-[9.6rem] shrink-0 space-y-2 rounded-lg border border-gray-200 bg-white p-2">
-              <Skeleton className="aspect-square w-full rounded-md" />
+            <div key={`mobile-flash-${index}`} className="space-y-2 rounded-[1.5rem] border border-gray-100 bg-white p-2.5">
+              <Skeleton className="aspect-square w-full rounded-[1.1rem]" />
               <Skeleton className="h-4 w-full rounded-full" />
               <Skeleton className="h-4 w-3/4 rounded-full" />
-              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-24 rounded-full" />
+              <Skeleton className="h-10 w-full rounded-full" />
             </div>
           ))}
         </div>
@@ -1521,41 +1599,42 @@ const FlashCountdown = ({ deadline, size = "md" }) => {
       ];
 
   if (size === "sm") {
-    const smallUnits = [
-      [padTime(timeLeft.days), "Days"],
-      [padTime(timeLeft.hours), "Hours"],
-      [padTime(timeLeft.minutes), "Minutes"],
-      [padTime(timeLeft.seconds), "Seconds"],
-    ];
+    const smallUnits = units;
 
     return (
-      <div className="inline-flex items-center gap-1 rounded-lg border border-[#d6e0eb] bg-white px-2 py-1.5 text-[#172b4d] shadow-sm">
-        <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <span className="whitespace-nowrap pr-0.5 text-[9px] font-bold text-[#63748b]">Ends in</span>
-        {smallUnits.map(([value, label], index) => (
-          <span key={label} className="flex items-center gap-1">
-            {index > 0 ? <span className="text-[10px] font-black text-[#9aa8b9]">:</span> : null}
-            <span className="flip-card flip-card-sm rounded-md bg-[#edf2f7] text-[11px] font-extrabold text-[#172b4d]">
-              <span key={value} className="flip-digit">{value}</span>
-            </span>
+      <div className="w-full min-w-0 max-w-full rounded-[1.3rem] bg-white px-2 py-2 text-[#17233e] shadow-[0_5px_16px_rgba(120,53,15,0.08)]">
+        <div className="mb-1.5 flex min-w-0 items-center gap-1.5 text-[10px] font-bold text-orange-700">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </span>
-        ))}
+          <span className="truncate uppercase tracking-[0.12em]">Ends in</span>
+        </div>
+        <div className="grid min-w-0 gap-1" style={{ gridTemplateColumns: `repeat(${smallUnits.length}, minmax(0, 1fr))` }}>
+          {smallUnits.map(([value, label]) => (
+            <span key={label} className="min-w-0 text-center">
+              <span aria-label={label} className="flash-time-pill w-full rounded-[0.75rem] px-0.5 py-1 text-[clamp(0.75rem,3.5vw,0.875rem)] font-extrabold text-[#e85d04]">
+                <span key={value} className="flip-digit">{value}</span>
+              </span>
+              <span className="mt-0.5 block text-[8px] font-semibold text-slate-600">{label}</span>
+            </span>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-xl bg-gray-950/5 px-2 py-1.5">
+    <div className="inline-flex items-center gap-1.5 rounded-xl border border-orange-100 bg-orange-50/80 px-2.5 py-2 shadow-sm">
       <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700">Ends in</span>
       <div className="flex items-start gap-1">
         {units.map(([value, label], index) => (
           <div key={label} className="flex items-start gap-1">
             {index > 0 ? <span className="pt-0.5 text-[12px] font-black leading-[1.35rem] text-gray-400">:</span> : null}
             <div className="text-center">
-              <span className="flip-card text-[12px] font-extrabold">
+              <span className="flash-time-pill text-[12px] font-extrabold">
                 <span key={value} className="flip-digit">{value}</span>
               </span>
               <span className="mt-0.5 block text-[8.5px] font-semibold uppercase tracking-wide text-gray-500">{label}</span>
@@ -1568,7 +1647,7 @@ const FlashCountdown = ({ deadline, size = "md" }) => {
 };
 
 const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
-  const { products, loadingProducts, navigate, prefetchRoute, formatCurrency, toggleProductLike, customTopCategories, subcategoriesByParent, brands } = useAppContext();
+  const { products, loadingProducts, navigate, prefetchRoute, formatCurrency, toggleProductLike, addToCart, customTopCategories, subcategoriesByParent, brands } = useAppContext();
   const [recentlyViewedIds, setRecentlyViewedIds] = useState([]);
   const [flashClockTick, setFlashClockTick] = useState(0);
 
@@ -1821,6 +1900,7 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
       dealProducts={dealProducts}
       recommendedProducts={recommendedProducts}
       sortedProducts={exploreProducts}
+      categoryShelfProducts={inStockProducts}
       storeCards={visibleStoreCards}
       storeLoadMoreRef={storeLoadMoreRef}
       dealDeadline={earliestDealDeadline}
@@ -1832,6 +1912,7 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
       prefetchRoute={prefetchRoute}
       formatCurrency={formatCurrency}
       toggleProductLike={toggleProductLike}
+      addToCart={addToCart}
     />
     <main className="hidden bg-[#f8fafc] px-4 pb-16 pt-4 md:block">
       <div className="mx-auto max-w-[1420px]">
@@ -1962,20 +2043,26 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
                   onClick={() => navigate(store.href)}
                   onMouseEnter={() => prefetchRoute(store.href)}
                   onFocus={() => prefetchRoute(store.href)}
-                  className="flex min-h-[4.75rem] w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:bg-gray-50 hover:shadow-[0_14px_30px_rgba(15,23,42,0.10)]"
+                  className="group flex min-h-[3.5rem] w-full items-center gap-2 rounded-2xl border border-[#f0ece8]/80 bg-white p-2 text-left shadow-[0_4px_14px_rgba(23,36,58,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-orange-100 hover:shadow-[0_10px_24px_rgba(23,36,58,0.09)]"
                 >
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gray-100">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#fff0e5] bg-[#fff8f2]">
                     {store.avatarUrl ? (
-                      <Image src={store.avatarUrl} alt={store.name} width={56} height={56} className="h-full w-full object-cover" />
+                      <Image src={store.avatarUrl} alt={store.name} width={36} height={36} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="text-lg font-black text-gray-700">{store.name.slice(0, 1)}</span>
+                      <span className="text-lg font-bold text-[#17243a]">{store.name.slice(0, 1)}</span>
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-gray-950">{store.name}</span>
-                    <span className="block text-[11px] text-gray-500">{store.location}</span>
-                    <span className="mt-1 block text-[11px] font-semibold text-orange-600">{store.productCount} products</span>
+                    <span className="flex min-w-0 items-center gap-1">
+                      <span className="block truncate text-[12px] font-bold tracking-[-0.01em] text-[#17243a]">{store.name}</span>
+                      {store.isVerified ? <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#fff0e5] text-[9px] font-bold text-[#f36a0a]" aria-label="Verified seller">✓</span> : null}
+                    </span>
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[10px] leading-none text-gray-500">
+                      {store.rating > 0 ? <span className="shrink-0"><span className="text-[#f36a0a]">★</span> {store.rating.toFixed(1)}</span> : null}
+                      <span className="truncate">{store.productCount} products{store.location ? ` · ${store.location}` : ""}</span>
+                    </span>
                   </span>
+                  <svg className="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-[#f36a0a]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
                 </button>
               ))}
             </div>

@@ -61,8 +61,8 @@ const formatBadgeCount = (count) => {
   return String(count);
 };
 
-const NotificationIcon = () => (
-  <svg className="h-[21px] w-[21px] text-gray-900" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+const NotificationIcon = ({ className = "h-[21px] w-[21px] text-gray-900" }) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none">
     <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     <path d="M12 3V2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
   </svg>
@@ -87,38 +87,44 @@ const MenuIcon = () => (
 );
 
 const AccountMenuIcon = ({ type, className = "h-5 w-5" }) => {
+  if (type === "cart") return <CartIcon className={className} />;
   const paths = {
-    profile: "M20 21a8 8 0 0 0-16 0m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-    address: "M12 21s7-4.4 7-11a7 7 0 1 0-14 0c0 6.6 7 11 7 11Zm0-8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
-    payment: "M4 7h16v10H4V7Zm0 3h16M7 15h3",
-    admin: "M12 3 19 6v5c0 4.4-2.9 8.4-7 10-4.1-1.6-7-5.6-7-10V6l7-3Zm0 6v4m0 3h.01",
-    seller: "M5 8h14l-1 11H6L5 8Zm2-4h10l2 4H5l2-4Zm2 8h.01M15 12h.01",
-    vendor: "M6 3h12v18H6V3Zm3 4h6m-6 4h6m-6 4h3",
-    orders: "M6 8h12l-1 13H7L6 8Zm3 0a3 3 0 0 1 6 0",
-    track: "M4 7h10v9H4V7Zm10 3h3l3 3v3h-6v-6ZM7 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-    delivery: "M4 7 12 3l8 4-8 4-8-4Zm0 0v10l8 4 8-4V7m-8 4v10",
-    returns: "M4 7v5h5M20 17v-5h-5M6.4 9A7 7 0 0 1 18 7.8M17.6 15A7 7 0 0 1 6 16.2",
-    wishlist: "M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z",
-    help: "M12 18h.01M9.2 9a3 3 0 1 1 4.5 2.6c-1 .6-1.7 1.2-1.7 2.4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
-    chat: "M4 5h16v11H8l-4 4V5Zm5 5h.01M12 10h.01M15 10h.01",
-    bell: "M12 5a4 4 0 0 0-4 4v2.9c0 .5-.2 1-.5 1.4L6 15h12l-1.5-1.7c-.3-.4-.5-.9-.5-1.4V9a4 4 0 0 0-4-4Zm0 14a2.5 2.5 0 0 0 2.4-2H9.6A2.5 2.5 0 0 0 12 19Z",
-    globe: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18",
-    settings: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3 13.09H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-    logout: "M10 17v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v2M3 12h12m0 0-3-3m3 3-3 3",
-    account: "M20 21a8 8 0 0 0-16 0m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
-    cart: "M3 4h2.4l2 10.1a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 1.9-1.5L20 8H6.2M10 20h.01M17 20h.01",
-    plus: "M12 5v14M5 12h14",
+    profile: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z",
+    address: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z",
+    payment: "M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 14H4v-7h16v7Zm0-10H4V6h16v2Z",
+    admin: "M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-1 16-4-4 1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7Z",
+    seller: "M20 4H4v2l-2 7v2h2v5h16v-5h2v-2l-2-7V4Zm-2 14H6v-3h12v3Zm-14-5 1.43-5h11.14L18 13H4Z",
+    vendor: "M20 4H4v16h16V4ZM9 8h6v2H9V8Zm0 4h6v2H9v-2Zm0 4h4v2H9v-2Z",
+    orders: "M19 2H5c-1.1 0-2 .9-2 2v18l3-1.5L9 22l3-1.5 3 1.5 3-1.5 3 1.5V4c0-1.1-.9-2-2-2Zm-2 14H7v-2h10v2Zm0-4H7v-2h10v2Zm0-4H7V6h10v2Z",
+    track: "M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a4 4 0 0 0 8 0h4a4 4 0 0 0 8 0h2v-5l-5-4Zm-13 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm11-9h1.5l2.5 3H18v-3Zm-7 7H9a4 4 0 0 0-4-3.9V6h10v9.1A4 4 0 0 0 11 17Zm7 2a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z",
+    delivery: "M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a4 4 0 0 0 8 0h4a4 4 0 0 0 8 0h2v-5l-5-4ZM7 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm11 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm-1-7V9h2l3 3h-5Z",
+    returns: "M12.5 8c-2.65 0-5.05 1.09-6.77 2.83L2 7v10h10l-3.86-3.86A6.49 6.49 0 0 1 18.5 16h2A8.5 8.5 0 0 0 12.5 8Z",
+    wishlist: "M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.98 5.98 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.51L12 21.35Z",
+    help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 17h-2v-2h2v2Zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26A2 2 0 1 0 10 9H8a4 4 0 1 1 7.07 2.25Z",
+    chat: "M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Zm-3 11H7v-2h10v2Zm0-4H7V7h10v2Z",
+    bell: "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2Zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2Z",
+    globe: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.92 9h-3.03a15.7 15.7 0 0 0-1.38-6.02A8.02 8.02 0 0 1 18.92 11ZM12 4c.97 1.4 1.7 4.05 1.88 7h-3.76c.18-2.95.91-5.6 1.88-7ZM9.49 4.98A15.7 15.7 0 0 0 8.11 11H5.08a8.02 8.02 0 0 1 4.41-6.02ZM5.08 13h3.03a15.7 15.7 0 0 0 1.38 6.02A8.02 8.02 0 0 1 5.08 13ZM12 20c-.97-1.4-1.7-4.05-1.88-7h3.76c-.18 2.95-.91 5.6-1.88 7Zm2.51-.98A15.7 15.7 0 0 0 15.89 13h3.03a8.02 8.02 0 0 1-4.41 6.02Z",
+    settings: "M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.42L9.27 4.96c-.59.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.07.64-.07.96s.02.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54c.04.24.24.42.49.42h3.76c.25 0 .45-.18.49-.42l.36-2.54c.59-.23 1.13-.55 1.63-.94l2.39.96c.24.09.49-.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z",
+    logout: "M10 17v-3H3v-4h7V7l5 5-5 5Zm9-13H11v2h8v12h-8v2h8c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Z",
+    account: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z",
+    plus: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z",
   };
 
   return (
-    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="none">
-      <path d={paths[type] || paths.profile} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className={className} aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <path d={paths[type] || paths.profile} />
     </svg>
   );
 };
 
-const SearchIcon = () => (
-  <svg className="h-5 w-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+const AccountMenuArrow = () => (
+  <svg className="h-4 w-4 text-[#a6acb6] transition-transform group-hover:translate-x-0.5 group-hover:text-[#f36a0a]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="m9 5.5 6.5 6.5L9 18.5 7.5 17l5-5-5-5L9 5.5Z" />
+  </svg>
+);
+
+const SearchIcon = ({ className = "h-5 w-5" }) => (
+  <svg className={className} aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
     <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="m21 21-4.3-4.3m1.3-5.2a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
   </svg>
 );
@@ -286,17 +292,22 @@ const CategoryDropdown = ({ categories, activeCategory, setActiveCategory, goTo,
   );
 };
 
-const StoreLogo = () => (
-  <Image className="h-auto w-28 md:w-32" src={assets.logo} alt="Wilwa" priority />
+const StoreLogo = ({ hasScrolled = false }) => (
+  <Image className="h-auto w-28 md:w-32" src={hasScrolled ? "/icons/logo-aginst-orange.png" : assets.logo} alt="Wilwa" priority width={128} height={48} />
 );
 
-const MobileStoreMark = () => <Image className="h-auto w-28" src={assets.logo} alt="Wilwa" priority />;
+const MobileStoreMark = ({ hasScrolled = false }) => (
+  <span className="relative block h-10 w-[min(36vw,9rem)] shrink-0">
+    <Image className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[400ms] ease-out ${hasScrolled ? "opacity-0" : "opacity-100"}`} src={assets.logo} alt="Wilwa" priority width={144} height={48} />
+    <Image className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[400ms] ease-out ${hasScrolled ? "opacity-100" : "opacity-0"}`} src="/icons/logo-aginst-orange.png" alt="" aria-hidden="true" priority width={144} height={48} />
+  </span>
+);
 
 const DockIcon = ({ type, className = "h-6 w-6" }) => {
+  if (type === "cart") return <CartIcon className={className} />;
   const paths = {
     home: "m4 12 8-8 8 8M6 10.5V20h4v-4h4v4h4v-9.5",
     categories: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
-    cart: "M3 4h2.4l2 10.1a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 1.9-1.5L20 8H6.2M10 20h.01M17 20h.01",
     orders: "M6 8h12l-1 13H7L6 8Zm3 0a3 3 0 0 1 6 0",
     account: "M20 21a8 8 0 0 0-16 0m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
   };
@@ -411,47 +422,63 @@ const NotificationPopover = ({ unreadCount, notifications, onNavigate, onMarkAll
 };
 
 const AccountMenuSection = ({ title, items, onNavigate }) => (
-  <section className="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm">
-    <h2 className="border-b border-gray-100 px-3.5 py-2 text-[12px] font-bold text-gray-500">{title}</h2>
-    <div className="divide-y divide-gray-100">
+  <section className="overflow-hidden rounded-[1.35rem] bg-white shadow-[0_8px_24px_rgba(23,36,58,0.055)]">
+    <h2 className="flex items-center gap-2 px-3.5 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[#8991a0]">
+      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-br from-[#ff8a36] to-[#f36a0a]" aria-hidden="true" />{title}
+    </h2>
+    <div className="divide-y divide-[#f4f1ee]">
       {items.map((item) => (
         <button
           key={item.label}
           type="button"
           onClick={() => onNavigate(item.href)}
-          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left"
+          className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left transition-colors hover:bg-[#fffaf6] active:bg-[#fff4eb]"
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center text-gray-950">
-            <AccountMenuIcon type={item.icon} className="h-4 w-4" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#fff3e9] to-[#ffe5d1] text-[#ed650a] shadow-[0_3px_8px_rgba(200,91,24,0.09)]">
+            <AccountMenuIcon type={item.icon} className="h-[17px] w-[17px]" />
           </span>
-          <span className="min-w-0 flex-1 text-[13px] font-semibold text-gray-950">{item.label}</span>
+          <span className="min-w-0 flex-1 text-[13px] font-semibold text-[#17243a]">{item.label}</span>
           {item.badge ? (
             <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-600">{item.badge}</span>
           ) : null}
-          <ChevronRight />
+          <AccountMenuArrow />
         </button>
       ))}
     </div>
   </section>
 );
 
-const MobilePageHeader = ({ title, showSearch, onSearch, variant = "default" }) => (
-  <div className={`sticky top-0 z-40 md:hidden ${variant === "store" ? "border-transparent bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.14),transparent_40%),#fffdfb] px-5 pb-4 pt-[max(1.5rem,env(safe-area-inset-top))]" : "border-b border-gray-200/80 bg-[#f8fafc]/95 px-3 pb-1.5 pt-2.5 backdrop-blur-sm"}`}>
-    <div className={`grid items-center ${variant === "store" ? "grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] gap-3" : "grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] gap-2"}`}>
-      <button type="button" onClick={() => window.history.back()} aria-label="Go back" className={`flex items-center justify-center rounded-full text-[#111b3a] ${variant === "store" ? "h-10 w-10" : "h-7 w-7 text-gray-700"}`}>
-        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none"><path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-      <h1 className={`truncate text-center font-bold text-[#111b3a] ${variant === "store" ? "text-[21px] tracking-tight" : "text-[13px] text-gray-950"}`}>{title}</h1>
-      {showSearch ? (
-        <button type="button" onClick={onSearch} aria-label="Open search" className={`flex items-center justify-center rounded-full text-[#111b3a] ${variant === "store" ? "h-10 w-10" : "h-7 w-7 text-gray-700"}`}>
-          <span className={variant === "store" ? "scale-110" : ""}><SearchIcon /></span>
+const MobilePageHeader = ({ title, showSearch, onSearch, variant = "default", hasScrolled = false }) => {
+  const isStore = variant === "store";
+  const isDirectory = variant === "directory";
+  const isCompact = variant === "compact";
+  const isInverted = hasScrolled && !isDirectory && !isCompact;
+  const stateColors = isDirectory
+    ? "border-gray-100 bg-white"
+    : isCompact
+      ? "border-[#f0ece8] bg-white shadow-[0_3px_12px_rgba(23,36,58,0.035)]"
+    : hasScrolled
+      ? "border-orange-700/30 bg-[#f36a0a] text-white shadow-[0_5px_18px_rgba(136,55,0,0.16)]"
+      : isStore
+      ? "border-transparent bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.14),transparent_40%),#fffdfb]"
+      : "border-gray-100 bg-white";
+
+  return (
+    <div className={`sticky top-0 z-40 border-b md:hidden ${stateColors} ${isDirectory ? "h-14 px-4" : isCompact ? "h-12 px-3" : isStore ? "px-5 pb-4 pt-[max(1.5rem,env(safe-area-inset-top))]" : "px-3 pb-1.5 pt-2.5"}`}>
+      <div className={`grid items-center ${isDirectory || isCompact ? "h-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem]" : isStore ? "grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] gap-3" : "grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] gap-2"}`}>
+        <button type="button" onClick={() => window.history.back()} aria-label="Go back" className={`flex items-center justify-center rounded-full ${isCompact ? "h-8 w-8 bg-[#fff0e5] text-[#17243a]" : `${isInverted ? "text-white" : "text-[#111b3a]"} ${isDirectory || isStore ? "h-10 w-10" : "h-7 w-7"}`} `}>
+          <svg className={isDirectory ? "h-6 w-6" : "h-[18px] w-[18px]"} viewBox="0 0 24 24" fill="none"><path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-      ) : (
-        <span aria-hidden="true" />
-      )}
+        <h1 className={`truncate text-center font-bold ${isInverted ? "text-white" : "text-[#111b3a]"} ${isDirectory ? "text-[19px] tracking-[-0.025em]" : isStore ? "text-[21px] tracking-tight" : isCompact ? "text-[16px] tracking-tight" : "text-[13px]"}`}>{title}</h1>
+        {showSearch ? (
+          <button type="button" onClick={onSearch} aria-label="Open search" className={`flex items-center justify-center rounded-full ${isCompact ? "h-8 w-8 bg-[#fff0e5] text-[#17243a]" : `${isInverted ? "text-white" : "text-[#111b3a]"} ${isDirectory || isStore ? "h-10 w-10" : "h-7 w-7"}`} `}>
+            <span className={isStore ? "scale-110" : ""}><SearchIcon className={isDirectory ? "h-6 w-6" : undefined} /></span>
+          </button>
+        ) : <span aria-hidden="true" />}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePageSearch = true, mobilePageHeaderVariant = "default" }) => {
   const appContext = useAppContext();
@@ -485,6 +512,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
   const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const [isDesktopViewport, setIsDesktopViewport] = useState(null);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [activeCategory, setActiveCategory] = useState(homeCategoryValues[0]);
@@ -782,10 +810,10 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
 
     let ticking = false;
     const shouldPinNav = () => Boolean(openDropdown || searchFocused || isMobileAccountOpen || isMobileSearchActive || isMobileMenuOpen);
-
     const syncNavVisibility = () => {
       const currentY = Math.max(0, window.scrollY || 0);
       const delta = currentY - lastScrollYRef.current;
+      setHasScrolled(currentY > 24);
 
       if (shouldPinNav() || currentY < 80) {
         setIsNavHidden(false);
@@ -956,51 +984,52 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
   return (
     <>
       {isMobileAccountOpen && user ? (
-        <div className="fixed inset-x-0 top-0 bottom-[var(--app-dock-h)] z-[47] overflow-y-auto bg-white md:hidden">
-          <div className="sticky top-0 z-10 border-b border-gray-200 bg-white/95 px-3.5 pb-2.5 pt-7 backdrop-blur">
+        <div className="fixed inset-x-0 top-0 bottom-[var(--app-dock-h)] z-[47] overflow-y-auto bg-[#fffaf6] md:hidden">
+          <div className="sticky top-0 z-10 bg-white px-3.5 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] shadow-[0_5px_18px_rgba(23,36,58,0.045)]">
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => setIsMobileAccountOpen(false)} aria-label="Close account menu" className="flex h-8 w-8 items-center justify-center rounded-full text-gray-950">
-                <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-                  <path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <button type="button" onClick={() => setIsMobileAccountOpen(false)} aria-label="Close account menu" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7f4f1] text-[#17243a] transition hover:bg-[#fff0e5] hover:text-[#e85c08]">
+                <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z" />
                 </svg>
               </button>
-              <h1 className="text-base font-extrabold text-gray-950">My Account</h1>
+              <h1 className="text-[15px] font-bold tracking-tight text-[#17243a]">My Account</h1>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => handleAccountNavigate("/inbox")} aria-label="Notifications" className="relative flex h-8 w-8 items-center justify-center rounded-full text-gray-950">
-                  <AccountMenuIcon type="bell" className="h-5 w-5" />
+                <button type="button" onClick={() => handleAccountNavigate("/inbox")} aria-label="Notifications" className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#fff0e5] text-[#e85c08] transition hover:bg-[#ffe4d0]">
+                  <AccountMenuIcon type="bell" className="h-[18px] w-[18px]" />
                   {unreadNotificationsCount > 0 ? (
-                    <span className="absolute right-0 top-0 inline-flex min-w-[1.35rem] items-center justify-center rounded-full bg-orange-600 px-1.5 py-1 text-[11px] font-extrabold leading-none text-white">
+                    <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e9232e] px-1 text-[10px] font-extrabold leading-none text-white shadow-sm ring-2 ring-white">
                       {formatBadgeCount(unreadNotificationsCount)}
                     </span>
                   ) : null}
                 </button>
-                <button type="button" onClick={() => openUserProfile?.()} aria-label="Account settings" className="flex h-8 w-8 items-center justify-center rounded-full text-gray-950">
-                  <AccountMenuIcon type="settings" className="h-5 w-5" />
+                <button type="button" onClick={() => openUserProfile?.()} aria-label="Account settings" className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f3f4f6] text-[#17243a] transition hover:bg-[#fff0e5] hover:text-[#e85c08]">
+                  <AccountMenuIcon type="settings" className="h-[18px] w-[18px]" />
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="px-3.5 pb-5 pt-3">
-            <section className="flex items-center gap-2.5">
+          <div className="mx-auto max-w-xl px-3.5 pb-5 pt-3">
+            <section className="relative isolate flex items-center gap-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-br from-white via-white to-[#fff0e5] p-3 shadow-[0_10px_26px_rgba(206,99,27,0.10)]">
+              <span aria-hidden="true" className="pointer-events-none absolute -right-7 -top-8 -z-10 h-24 w-24 rounded-full bg-[#ffbd8a]/25 blur-2xl" />
               <Image
                 src={user.imageUrl || assets.user_icon}
                 alt={user.fullName || "Account avatar"}
                 width={60}
                 height={60}
-                className="h-12 w-12 rounded-full object-cover ring-1 ring-gray-200"
+                className="h-12 w-12 rounded-full object-cover shadow-[0_0_0_3px_white,0_0_0_5px_#ffd7bd]"
               />
               <div className="min-w-0 flex-1">
-                <h2 className="truncate text-base font-extrabold text-gray-950">{user.fullName || user.username || "Wilwa shopper"}</h2>
-                <p className="mt-0.5 truncate text-xs font-medium text-gray-600">{user.primaryEmailAddress?.emailAddress || "No email added"}</p>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600"><UgandaFlag className="h-4 w-4" />Uganda, UGX</p>
+                <h2 className="truncate text-sm font-bold text-[#17243a]">{user.fullName || user.username || "Wilwa shopper"}</h2>
+                <p className="mt-0.5 truncate text-[11px] font-medium text-[#737d8e]">{user.primaryEmailAddress?.emailAddress || "No email added"}</p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#737d8e]"><UgandaFlag className="h-3.5 w-3.5" />Uganda, UGX</p>
               </div>
-              <button type="button" onClick={() => openUserProfile?.()} className="shrink-0 rounded-md bg-orange-50 px-2.5 py-1.5 text-[11px] font-extrabold text-orange-600">
+              <button type="button" onClick={() => openUserProfile?.()} className="shrink-0 rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] px-3 py-2 text-[10px] font-bold text-white shadow-[0_4px_12px_rgba(243,106,10,0.24)] transition hover:brightness-105 active:scale-95">
                 View Profile
               </button>
             </section>
 
-            <div className="mt-4 space-y-3">
+            <div className="mt-3 space-y-3">
               {accountSections.map((section) => (
                 <AccountMenuSection key={section.title} title={section.title} items={section.items} onNavigate={handleAccountNavigate} />
               ))}
@@ -1008,15 +1037,15 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
               <button
                 type="button"
                 onClick={() => void handleMobileLogout()}
-                className="flex w-full items-center justify-between rounded-lg bg-rose-50 px-3.5 py-3 text-left shadow-sm transition hover:bg-rose-100"
+                className="flex w-full items-center justify-between rounded-2xl bg-white px-3.5 py-3 text-left text-rose-700 shadow-[0_6px_18px_rgba(23,36,58,0.05)] transition hover:bg-rose-50"
               >
                 <span className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 items-center justify-center text-rose-600">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                     <AccountMenuIcon type="logout" className="h-5 w-5" />
                   </span>
                   <span className="text-[13px] font-semibold text-rose-700">Logout</span>
                 </span>
-                <ChevronRight />
+                <AccountMenuArrow />
               </button>
             </div>
           </div>
@@ -1024,9 +1053,9 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
       ) : null}
 
       {isMobileSearchActive ? (
-        <div className="fixed inset-0 z-[45] flex flex-col bg-white md:hidden">
-          <form onSubmit={handleSearch} className="flex shrink-0 items-center gap-2.5 border-b border-gray-100 px-3 py-2.5">
-            <div className="flex h-10 min-w-0 flex-1 items-center rounded-full border border-gray-200 bg-white px-3 shadow-sm">
+        <div className="fixed inset-0 z-[45] flex flex-col bg-[#fffdfb] md:hidden">
+          <form onSubmit={handleSearch} className="flex shrink-0 items-center gap-2.5 border-b border-orange-50 bg-[#fffaf5] px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+            <div className="flex h-12 min-w-0 flex-1 items-center rounded-full border border-white bg-white px-4 shadow-[0_5px_18px_rgba(31,41,55,0.07)]">
               <span className="shrink-0 text-gray-400"><SearchIcon /></span>
               <div className="relative min-w-0 flex-1 px-2">
                 <AnimatedSearchHint visible={!searchQuery && hasPlaceholderWords} words={searchPlaceholderNames} textSize="text-xs" />
@@ -1054,17 +1083,17 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
             <button
               type="button"
               onClick={() => { setSearchQuery(''); closeSearchPanel(); }}
-              className="shrink-0 text-[12.5px] font-semibold text-gray-600"
+              className="shrink-0 text-[14px] font-bold text-orange-600"
             >
               Cancel
             </button>
           </form>
-          <div className="flex shrink-0 items-center border-b border-gray-100 px-4 py-2.5">
-            <button type="button" onClick={openNearbySearch} className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-[11.5px] font-semibold text-orange-700 transition hover:bg-orange-100">
+          <div className="flex shrink-0 items-center gap-3 border-b border-orange-50 px-4 py-3">
+            <button type="button" onClick={openNearbySearch} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#fff0e2] px-3 py-2 text-[12px] font-bold text-orange-700 transition hover:bg-orange-100">
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 10c0 5.1-8 11-8 11S4 15.1 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8"/></svg>
               Search near me
             </button>
-            <span className="ml-2 text-[11px] text-gray-500">Use your location to sort nearby listings.</span>
+            <span className="min-w-0 border-l border-orange-200 pl-3 text-[11px] leading-4 text-gray-600">Use your location to sort nearby listings.</span>
           </div>
           {/* pb clears the bottom dock + raised cart FAB, which stay on top */}
           <div className="flex-1 overflow-y-auto overscroll-contain pb-20">
@@ -1128,7 +1157,6 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
                 <h2 className="mb-2 text-[11px] font-bold uppercase tracking-wide text-gray-500">Company</h2>
                 {[
                   ["About", "/about", "profile"],
-                  ["Careers", "/careers", "settings"],
                   ["Press & Media", "/press", "globe"],
                   ["Partners", "/affiliates", "chat"],
                   ["Shopping Guides", "/guides", "help"],
@@ -1149,13 +1177,49 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
           showSearch={showMobilePageSearch}
           onSearch={() => setIsMobileSearchActive(true)}
           variant={mobilePageHeaderVariant}
+          hasScrolled={hasScrolled}
         />
       ) : null}
 
       <header
         ref={headerRef}
-        className={`sticky top-0 z-40 border-b border-gray-100 bg-[radial-gradient(ellipse_at_96%_0%,rgba(255,122,26,0.12),transparent_25%),#fffefd] md:bg-white ${hideMobileHeader ? "hidden md:block" : ""}`}
+        className={`relative sticky top-0 z-40 border-b border-[#f0ece8] bg-white shadow-[0_5px_18px_rgba(23,36,58,0.045)] md:border-gray-100 md:shadow-none ${hideMobileHeader ? "hidden md:block" : ""}`}
       >
+        <div className="relative mx-auto flex h-[3.75rem] max-w-[1500px] items-center justify-between px-3 md:hidden">
+          <div className="flex min-w-0 items-center gap-0">
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open menu"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#17243a] shadow-[0_3px_12px_rgba(23,36,58,0.07)] transition hover:bg-[#fffaf6] active:scale-95"
+            >
+              <MenuIcon />
+            </button>
+            <Link href="/" prefetch onClick={() => beginLinkNavigation("/")} className="-ml-1 min-w-0 shrink">
+              <MobileStoreMark />
+            </Link>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => isAuthenticated ? navigate('/inbox') : openSignIn()}
+              aria-label="Open notifications"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#17243a] shadow-[0_3px_12px_rgba(23,36,58,0.07)] transition hover:bg-[#fffaf6] active:scale-95"
+            >
+              <NotificationIcon className="h-[21px] w-[21px] text-[#17243a]" />
+              {unreadNotificationsCount > 0 ? <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e9232e] px-1 text-[10px] font-extrabold leading-none text-white shadow-[0_2px_6px_rgba(110,15,24,0.22)] ring-2 ring-white">{formatBadgeCount(unreadNotificationsCount)}</span> : null}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/cart')}
+              aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#17243a] shadow-[0_3px_12px_rgba(23,36,58,0.07)] transition hover:bg-[#fffaf6] active:scale-95"
+            >
+              <DockIcon type="cart" className="h-[21px] w-[21px]" />
+              {cartCount > 0 ? <span className="absolute -right-1 -top-1 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#ff5a0a] px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white">{formatBadgeCount(cartCount)}</span> : null}
+            </button>
+          </div>
+        </div>
         <div className="hidden border-b border-gray-100 text-xs text-gray-600 lg:block">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
             <span className="font-medium text-gray-700">Uganda's marketplace for everyday essentials</span>
@@ -1168,10 +1232,9 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 md:flex-nowrap md:gap-3 md:px-5 md:py-2.5 lg:gap-5">
-          <Link href="/" prefetch className="shrink-0" onClick={() => beginLinkNavigation("/")}>
-            <span className="md:hidden"><MobileStoreMark /></span>
-            <span className="hidden md:block"><StoreLogo /></span>
+        <div className="mx-auto hidden max-w-[1500px] flex-nowrap items-center gap-x-2 px-3 py-2 md:flex md:gap-3 md:px-5 md:py-2.5 lg:gap-5">
+          <Link href="/" prefetch className="hidden shrink-0 md:block" onClick={() => beginLinkNavigation("/")}>
+            <StoreLogo hasScrolled={hasScrolled} />
           </Link>
 
           <form onSubmit={handleSearch} className="relative hidden h-11 min-w-0 flex-1 items-center rounded-full border border-gray-200 bg-white shadow-sm md:flex">
@@ -1250,42 +1313,21 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsMobileSearchActive(true)}
-            className="relative order-last flex h-9 w-full min-w-0 items-center rounded-full border border-[#f2ece8] bg-[#f8f5f3] px-3 text-left shadow-none md:hidden"
-            aria-label="Open search"
-          >
-            <span className="shrink-0 text-gray-400"><SearchIcon /></span>
-            <span className="relative min-w-0 flex-1 px-2">
-              <AnimatedSearchHint visible={!searchQuery && hasPlaceholderWords} words={searchPlaceholderNames} textSize="text-[11.5px]" />
-              <span className={`block truncate py-1.5 text-[11.5px] ${searchQuery ? "text-gray-900" : hasPlaceholderWords ? "text-transparent" : "text-gray-400"}`}>
-                {searchQuery || (hasPlaceholderWords ? "." : "Search for products, brands...")}
-              </span>
-            </span>
-            <svg className="h-5 w-5 shrink-0 text-gray-700" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-              <circle cx="15" cy="7" r="2" fill="#f8f5f3" stroke="currentColor" strokeWidth="1.7" />
-              <circle cx="9" cy="17" r="2" fill="#f8f5f3" stroke="currentColor" strokeWidth="1.7" />
-            </svg>
-          </button>
+        </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 md:hidden">
-            <button type="button" onClick={() => isAuthenticated ? navigate('/inbox') : openSignIn()} aria-label="Open notifications" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-900">
-                <NotificationIcon />
-                {unreadNotificationsCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1rem] items-center justify-center rounded-full bg-orange-600 px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
-                    {formatBadgeCount(unreadNotificationsCount)}
-                  </span>
-                )}
+        <div className="mx-auto flex max-w-[1500px] items-center px-3 pb-2 md:hidden">
+          <div className="flex h-[3.25rem] min-w-0 flex-1 items-center rounded-full border border-[#f0ece8] bg-white p-1 shadow-[0_3px_12px_rgba(23,36,58,0.055)]">
+            <button type="button" onClick={() => setIsMobileSearchActive(true)} aria-label="Search products" className="flex h-full min-w-0 flex-1 items-center text-left text-[#17243a]">
+              <span className="flex h-full w-11 shrink-0 items-center justify-center text-[#17243a]"><SearchIcon className="h-6 w-6" /></span>
+              <span className="mx-0.5 h-7 w-px shrink-0 bg-[#e5dfda]" aria-hidden="true" />
+              <span className="relative min-w-0 flex-1 overflow-hidden px-2.5">
+                <AnimatedSearchHint visible={!searchQuery && hasPlaceholderWords} words={searchPlaceholderNames} textSize="text-[14px]" />
+                <span className={`block truncate text-[14px] ${searchQuery ? "text-gray-900" : hasPlaceholderWords ? "text-transparent" : "text-gray-500"}`}>{searchQuery || (hasPlaceholderWords ? "." : "Search products...")}</span>
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-950"
-              aria-label="Open menu"
-            >
-              <MenuIcon />
+            <span className="mx-0.5 h-7 w-px shrink-0 bg-[#e5dfda]" aria-hidden="true" />
+            <button type="button" onClick={() => navigate('/all-products')} aria-label="Browse filters" className="flex h-10 w-12 shrink-0 items-center justify-center rounded-full bg-[#fff0e5] text-[#17243a] transition hover:bg-[#ffe7d5] active:scale-95">
+              <svg className="h-[21px] w-[21px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h7m4 0h5M4 17h3m4 0h9M11 4v6m-4 4v6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><circle cx="13" cy="7" r="2" fill="#fff0e5" stroke="currentColor" strokeWidth="1.8"/><circle cx="9" cy="17" r="2" fill="#fff0e5" stroke="currentColor" strokeWidth="1.8"/></svg>
             </button>
           </div>
         </div>
@@ -1354,7 +1396,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
       </header>
 
       <nav className={`fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[48] bg-transparent p-0 shadow-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:hidden ${isNavHidden || isMobileMenuOpen ? "translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}>
-        <div className="relative mx-auto grid max-w-xl grid-cols-5 rounded-full border border-gray-100 bg-white/95 px-2 py-2 text-xs font-semibold text-gray-600 shadow-[0_12px_36px_rgba(15,23,42,0.16)] backdrop-blur-xl">
+        <div className="relative mx-auto grid max-w-xl grid-cols-5 rounded-full border border-white bg-white/95 px-2 py-2 text-xs font-semibold text-gray-600 shadow-[0_12px_34px_rgba(15,23,42,0.14)] backdrop-blur-xl">
           {[
             { key: "home", label: "Home", href: "/", icon: <DockIcon type="home" /> },
             { key: "categories", label: "Categories", href: "/categories", icon: <DockIcon type="categories" /> },
@@ -1373,13 +1415,13 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
 
           {/* Cart: raised circular FAB. The centerpiece of the dock and the
               landing target for the fly-to-cart animation. */}
-          <div className="relative flex min-h-12 flex-col items-center justify-end gap-0.5">
+          <div className="relative flex min-h-12 flex-col items-center justify-end">
             <button
               ref={cartIconRef}
               type="button"
               onClick={() => navigate('/cart')}
               aria-label={`Cart, ${cartCount} item${cartCount === 1 ? "" : "s"}`}
-              className="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_10px_24px_rgba(243,106,10,0.38)] ring-[4px] ring-white transition-transform active:scale-95"
+              className="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_8px_20px_rgba(243,106,10,0.32)] ring-[5px] ring-white transition-[transform,box-shadow] duration-200 active:scale-95"
             >
               {cartBumpTick > 0 ? (
                 <span key={`burst-${cartBumpTick}`} className="pointer-events-none absolute inset-0 rounded-full animate-cart-burst" />
@@ -1388,12 +1430,11 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
                 <DockIcon type="cart" className="h-6 w-6" />
               </span>
               {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                <span className="absolute -right-1.5 -top-1.5 z-10 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e9232e] px-1 text-[10px] font-extrabold leading-none text-white shadow-[0_2px_6px_rgba(110,15,24,0.22)] ring-2 ring-white">
                   {formatBadgeCount(cartCount)}
                 </span>
               )}
             </button>
-            <span className={`mt-8 transition ${pathname === "/cart" ? "text-[#f36a0a]" : "text-gray-600"}`}>Cart</span>
           </div>
 
           {[
@@ -1419,11 +1460,6 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
             <div className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl transition ${isMobileAccountOpen ? "text-[#f36a0a]" : "text-gray-600"}`}>
               <button type="button" onClick={openMobileAccount} aria-label="Open account menu" className="relative flex flex-col items-center gap-0.5">
                 <DockIcon type="account" className="h-6 w-6" />
-                {unreadNotificationsCount > 0 && (
-                  <span className="absolute -right-2 -top-2 inline-flex min-w-[1.05rem] items-center justify-center rounded-full bg-orange-600 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white shadow-sm">
-                    {formatBadgeCount(unreadNotificationsCount)}
-                  </span>
-                )}
               </button>
               <span>Account</span>
               {isMobileAccountOpen ? <span className="absolute bottom-0 h-1 w-3/4 rounded-full bg-[#f36a0a]" aria-hidden="true" /> : null}

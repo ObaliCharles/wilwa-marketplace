@@ -1,82 +1,17 @@
 'use client'
 
 import React, { useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { assets } from "@/assets/assets";
+import { assets, CartIcon } from "@/assets/assets";
 import Image from "next/image";
 import Link from "next/link";
 import { buildCategoryHref, homeCategoryValues } from "@/lib/marketplaceCategories";
 
-// One icon set on a single 24x24 grid at 1.7 stroke keeps the footer reading as
-// one system instead of a pile of mismatched glyphs. Every entry below is used
-// exactly once, so no two rows in the footer share a glyph: a repeated icon
-// stops being a label and turns into decoration.
-const Icon = ({ type, className = "h-4 w-4" }) => {
-  const paths = {
-    // Section headers
-    service: "M4 13v-1a8 8 0 0 1 16 0v1m0 0v4a2 2 0 0 1-2 2h-2v-7h4ZM4 13v6h4v-7H6a2 2 0 0 0-2 2Zm4 6a4 4 0 0 0 4 3h1",
-    company: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-9.2V16m0-7.8h.01",
-    account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
-    vendor: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
-    categories: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
-    payment: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    mail: "M3.5 6.5h17v11h-17zM4 7l8 6 8-6",
-
-    // Customer service
-    help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-1.6-11.2a1.7 1.7 0 1 1 2.4 1.5c-.5.3-.8.8-.8 1.4v.6m0 2.7h.01",
-    buy: "M6 8h12l-1 11H7L6 8Zm3 0V6.5a3 3 0 0 1 6 0V8",
-    shipping: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Zm10 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    contact: "M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z",
-    track: "M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11Zm0-8a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z",
-
-    // Company
-    about: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-9.2V16m0-7.8h.01",
-    careers: "M3.5 8.5h17v10h-17v-10Zm5.5 0V6.8A1.8 1.8 0 0 1 10.8 5h2.4A1.8 1.8 0 0 1 15 6.8v1.7M3.5 13h17",
-    press: "M5 10h3l6-4v12l-6-4H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Zm12-.4a4 4 0 0 1 0 6.8M8 14.5V19",
-    affiliates: "M10.5 13.5a3.5 3.5 0 0 0 5 .3l2.2-2.2a3.5 3.5 0 0 0-5-5l-1.2 1.2M13.5 10.5a3.5 3.5 0 0 0-5-.3l-2.2 2.2a3.5 3.5 0 0 0 5 5l1.2-1.2",
-    guides: "M12 7.6C10.5 6.1 8.3 5.6 4.5 5.6v11c3.8 0 6 .5 7.5 2 1.5-1.5 3.7-2 7.5-2v-11c-3.8 0-6 .5-7.5 2Zm0 0V18.6",
-    terms: "M6 3.5h7l5 5v12H6v-17Zm7 0v5h5M9 13h6M9 16.5h6",
-
-    // Account
-    profile: "M3.5 6h17v12h-17V6Zm5.5 5.6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3 4.9a3.4 3.4 0 0 1 6 0M14.5 10h4M14.5 13.5h4",
-    orders: "M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5v-17Zm3 5h6M9 12h6M9 15.5h3",
-    wishlist: "M12 20s-7-4.3-7-9.1A3.8 3.8 0 0 1 12 8.1a3.8 3.8 0 0 1 7 2.8c0 4.8-7 9.1-7 9.1Z",
-    saved: "M6.5 4h11v16l-5.5-4-5.5 4V4Z",
-    cart: "M3 4.5h2.3l2.3 10.4h9.5L19 7.9H6.6M9.6 19.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm7 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z",
-    alerts: "M12 3.5A5.5 5.5 0 0 0 6.5 9c0 4-1.5 5.6-1.5 5.6h14S17.5 13 17.5 9A5.5 5.5 0 0 0 12 3.5ZM10 18a2 2 0 0 0 4 0",
-
-    // Vendor
-    sell: "M4 11.6V4.6h7l8.4 8.4-7 7L4 11.6Zm3.6-3.6h.01",
-    dashboard: "M4.5 19.5h15M7 19.5v-5.5M11.5 19.5V8M16 19.5v-8.5",
-    vendorHelp: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-5.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm2.5-6 3.1-3.1m-9.2 9.2-3.1 3.1m9.2 0 3.1 3.1m-9.2-9.2L5.4 5.4",
-    joinVendor: "M10 12.2a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2ZM3.8 20a6.2 6.2 0 0 1 12.4 0M18.5 8.5v5M16 11h5",
-
-    // Categories
-    fashion: "M8.6 4 5 6.2 3.6 10.4 6.2 11.3V20h11.6v-8.7l2.6-.9L19 6.2 15.4 4a3.4 3.4 0 0 1-6.8 0Z",
-    beauty: "M9 10.4h6V20H9v-9.6Zm1-6.4 4-.5v6.9h-4V4Z",
-    health: "M9.2 4.5h5.6v4.7h4.7v5.6h-4.7v4.7H9.2v-4.7H4.5V9.2h4.7V4.5Z",
-    home: "M4 10.4 12 4l8 6.4V20H4v-9.6Zm5.5 9.6v-6h5v6",
-    phones: "M7 3.5h10v17H7v-17Zm4.4 14h1.2",
-    computers: "M4 5.5h16v10H4v-10Zm-1.6 13h19.2M9.6 15.5h4.8",
-    allCategories: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3.6-9h7.2m0 0-2.6-2.6M15.6 12 13 14.6",
-
-    // Trust strip
-    secure: "M12 3l7 3v5c0 4.5-3.2 8.8-7 10-3.8-1.2-7-5.5-7-10V6l7-3Zm-2.6 8.6 2 2 3.8-4",
-    fastDelivery: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.4a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Zm10 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8Z",
-    quality: "M12 3.5 14.2 6l3.3.2.2 3.3L20 12l-2.3 2.5-.2 3.3-3.3.2L12 20.5 9.8 18l-3.3-.2-.2-3.3L4 12l2.3-2.5.2-3.3L9.8 6 12 3.5Zm-2.4 8.7 1.6 1.6 3.4-3.7",
-    support: "M4 13a8 8 0 0 1 16 0m0 0v3a2 2 0 0 1-2 2h-1v-5h3ZM4 13v5h3v-5H4Z",
-
-    chevron: "m6 9 6 6 6-6",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+// Footer links use the same filled marketplace glyph family as the customer
+// pages, with a warm tile behind each icon for quick scanning.
+const Icon = ({ type, className = "h-4 w-4" }) => type === "cart" ? <CartIcon className={className} /> : <MarketplaceIcon type={type} className={className} />;
 
 // Social marks stay filled and true to each brand rather than being redrawn as
 // hairline outlines. They are logos, not UI icons, and only stay recognisable
@@ -126,7 +61,6 @@ const footerColumns = [
     icon: "company",
     links: [
       ["About Us", "/about", "about"],
-      ["Careers", "/careers", "careers"],
       ["Privacy Policy", "/legal#privacy", "terms"],
       ["Terms of Service", "/legal#terms", "terms"],
       ["Press & Media", "/press", "press"],

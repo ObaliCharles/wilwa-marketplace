@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { assets } from "@/assets/assets";
@@ -21,28 +22,7 @@ const BOILERPLATE =
   "cash on delivery. Sellers get their " +
   "own storefront and dashboard to list stock, manage orders and track earnings.";
 
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    mail: "M3.5 6.5h17v11h-17v-11Zm0 0 8.5 6.5 8.5-6.5",
-    phone: "M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z",
-    download: "M12 4v11m0 0 4-4m-4 4-4-4M4 19h16",
-    copy: "M9 9h10v10H9V9Zm-4 6V5h10",
-    store: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
-    pay: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    pin: "M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11Zm0-8a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z",
-    grid: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    split: "M6 4v6a4 4 0 0 0 4 4h8m0 0-3-3m3 3-3 3M6 14v6",
-    check: "m5 13 4 4L19 7",
-    cross: "m6 6 12 12M18 6 6 18",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => <MarketplaceIcon type={type} className={className} />;
 
 const fastFacts = [
   {
@@ -87,7 +67,7 @@ const brandColours = [
   { name: "Wilwa Orange", hex: "#EA580C", note: "Primary action colour", swatch: "bg-[#EA580C]" },
   { name: "Deep Navy", hex: "#0F172A", note: "Footer and dark surfaces", swatch: "bg-[#0F172A]" },
   { name: "Amber", hex: "#F59E0B", note: "Gradient partner to orange", swatch: "bg-[#F59E0B]" },
-  { name: "Page Grey", hex: "#F6F7FB", note: "App background", swatch: "bg-[#F6F7FB] ring-1 ring-gray-200" },
+  { name: "Warm Paper", hex: "#FFFAF6", note: "Soft marketplace background", swatch: "bg-[#FFFAF6]" },
 ];
 
 const usageRules = [
@@ -121,7 +101,7 @@ const PressPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] pb-10">
+    <main className="min-h-screen bg-[#fffaf6] pb-10">
       {/* Hero ------------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 px-4 pb-8 pt-7 text-white sm:px-6 md:pb-12 md:pt-12">
         <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10" aria-hidden="true" />
@@ -193,7 +173,7 @@ const PressPage = () => {
             </button>
           </div>
 
-          <p className="mt-3 rounded-xl bg-gray-50 p-3.5 text-[12.5px] leading-[20px] text-gray-700 ring-1 ring-gray-100">
+          <p className="mt-3 rounded-xl bg-gray-50 p-3.5 text-[12.5px] leading-[20px] text-gray-700">
             {BOILERPLATE}
           </p>
         </Card>
@@ -228,7 +208,7 @@ const PressPage = () => {
                   key={colour.hex}
                   type="button"
                   onClick={() => copy(colour.hex, colour.hex)}
-                  className="flex min-w-0 items-center gap-2.5 rounded-xl border border-gray-100 bg-gray-50/60 p-2.5 text-left transition hover:border-orange-200 hover:bg-orange-50/40"
+                  className="flex min-w-0 items-center gap-2.5 rounded-xl bg-white p-2.5 text-left shadow-[0_4px_14px_rgba(23,36,58,0.045)] transition hover:bg-[#fff7f0] hover:shadow-[0_7px_18px_rgba(23,36,58,0.08)]"
                 >
                   <span className={`h-9 w-9 shrink-0 rounded-lg ${colour.swatch}`} aria-hidden="true" />
                   <span className="min-w-0">
@@ -320,13 +300,6 @@ const PressPage = () => {
                 className="rounded-full bg-orange-600 px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-orange-700"
               >
                 About Wilwa
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/careers")}
-                className="rounded-full bg-gray-100 px-4 py-2.5 text-[12px] font-bold text-gray-700 transition hover:bg-gray-200"
-              >
-                Careers
               </button>
             </div>
           </Card>

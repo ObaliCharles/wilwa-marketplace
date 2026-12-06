@@ -952,7 +952,7 @@ export const AppContextProvider = (props) => {
 
         syncNow()
 
-        intervalId = window.setInterval(syncNow, 8000)
+        intervalId = window.setInterval(syncNow, 30000)
 
         const handleVisibilityChange = () => {
             focused = typeof document !== 'undefined' ? document.visibilityState === 'visible' : true

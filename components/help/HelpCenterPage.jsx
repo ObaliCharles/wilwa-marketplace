@@ -1,34 +1,13 @@
 'use client'
 
 import React, { useMemo, useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import { useAppContext } from "@/context/AppContext";
 import { useClerk, useUser } from "@clerk/nextjs";
 
 // Line icons drawn at a single 1.7 stroke weight so the whole page reads as one
 // icon set rather than a pile of mismatched glyphs.
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    track: "M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9",
-    payments: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    deliveries: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
-    account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
-    shopping: "M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
-    chat: "M20 12a7 7 0 0 1-9.9 6.4L4 20l1.6-6.1A7 7 0 1 1 20 12Z",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    seller: "M4 9h16l-1 10H5L4 9Zm3 0V7a5 5 0 0 1 10 0v2",
-    phone: "M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5L16 13l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z",
-    whatsapp: "M20 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.3A8 8 0 1 1 20 12Zm-11-3.2c1 3.6 2.6 5.2 6.2 6.2l1-1.4 2 .9v1.3c-3.9.5-7.5-3.1-8-7h1.4l.9 2-1.5 1",
-    mail: "M3.5 6.5h17v11h-17v-11Zm0 0 8.5 6.5 8.5-6.5",
-    search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5",
-    chevron: "m9 6 6 6-6 6",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => <MarketplaceIcon type={type} className={className} />;
 
 const QUICK_ACTIONS = [
   { key: "track", label: "Track Order", hint: "Track your order in real time", icon: "track", href: "/my-orders", tone: "text-orange-600 bg-orange-50" },
@@ -92,7 +71,7 @@ const SectionHeading = ({ title, action, onAction }) => (
 );
 
 const Card = ({ className = "", children, style }) => (
-  <section style={style} className={`reveal-up rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100 ${className}`}>
+  <section style={style} className={`reveal-up rounded-2xl bg-white p-4 shadow-sm ${className}`}>
     {children}
   </section>
 );
@@ -198,7 +177,7 @@ const HelpCenterPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] pb-10">
+    <main className="min-h-screen bg-[#fffaf6] pb-10">
       {/* Hero ------------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 px-4 pb-8 pt-7 text-white sm:px-6 md:pb-12 md:pt-12">
         <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10" aria-hidden="true" />
@@ -259,7 +238,7 @@ const HelpCenterPage = () => {
               type="button"
               onClick={() => openTarget(action.href)}
               style={{ "--reveal-delay": `${index * 40}ms` }}
-              className="reveal-up interactive-lift flex flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-sm ring-1 ring-gray-100 transition hover:ring-orange-200 md:px-3 md:py-4"
+              className="reveal-up interactive-lift flex flex-col items-center gap-2 rounded-2xl bg-white px-2 py-3.5 text-center shadow-sm transition hover:ring-orange-200 md:px-3 md:py-4"
             >
               <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.tone}`}>
                 <Icon type={action.icon} />
@@ -392,7 +371,7 @@ const HelpCenterPage = () => {
                 key={channel.key}
                 type="button"
                 onClick={() => openChannel(channel.href)}
-                className="interactive-lift flex flex-col items-center gap-1.5 rounded-2xl border border-gray-100 bg-gray-50/60 px-3 py-4 text-center transition hover:border-orange-200 hover:bg-orange-50/50"
+                className="interactive-lift flex flex-col items-center gap-1.5 rounded-2xl bg-white px-3 py-4 text-center shadow-[0_6px_18px_rgba(23,36,58,0.05)] transition hover:bg-[#fff7f0] hover:shadow-[0_10px_22px_rgba(23,36,58,0.08)]"
               >
                 <span className={`flex h-10 w-10 items-center justify-center rounded-full ${channel.tone}`}>
                   <Icon type={channel.icon} />

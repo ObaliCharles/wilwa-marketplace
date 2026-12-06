@@ -1,35 +1,15 @@
 'use client'
 
 import React from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
+import { CartIcon } from "@/assets/assets";
 import { useAppContext } from "@/context/AppContext";
 
 // A hub, not a blog: every card leads somewhere that already exists in the app
 // rather than to an article we would have to invent. The advice itself matches
 // how the marketplace behaves. Pay on delivery, per-seller orders, 7-day
 // returns, ratings drawn from verified purchases.
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    cart: "M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
-    pay: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    delivery: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    shield: "M12 3l7 3v5c0 4.5-3.2 8.8-7 10-3.8-1.2-7-5.5-7-10V6l7-3Zm-2.6 8.6 2 2 3.8-4",
-    star: "M12 4.2 14.4 9l5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3L4.3 9.8 9.6 9 12 4.2Z",
-    track: "M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9",
-    grid: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
-    store: "M4 9h16l-1 11H5L4 9Zm2-1 1-4h10l1 4M4 9h16",
-    wishlist: "M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7-2.5c0 5-7 9.5-7 9.5Z",
-    check: "m5 13 4 4L19 7",
-    warn: "M12 4 3 20h18L12 4Zm0 6v5m0 3h.01",
-    chevron: "m9 6 6 6-6 6",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => type === "cart" ? <CartIcon className={className} /> : <MarketplaceIcon type={type} className={className} />;
 
 const guides = [
   {
@@ -119,7 +99,7 @@ const GuidesPage = () => {
   const { navigate } = useAppContext();
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] pb-10">
+    <main className="min-h-screen bg-[#fffaf6] pb-10">
       {/* Hero ------------------------------------------------------------- */}
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 px-4 pb-8 pt-7 text-white sm:px-6 md:pb-12 md:pt-12">
         <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10" aria-hidden="true" />

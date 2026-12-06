@@ -10,7 +10,7 @@ export const metadata = {
 
 const Affiliates = () => (
   <>
-    <Navbar hideMobileHeader mobilePageTitle="Partners" showMobilePageSearch={false} />
+      <Navbar hideMobileHeader mobilePageTitle="Partners" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
     <AffiliatesPage />
     <Footer />
   </>

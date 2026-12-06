@@ -2,6 +2,7 @@
 
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import { useAppContext } from "@/context/AppContext";
 import { getDistrictProfile, getRegionMeta, ugandaRegions } from "@/lib/ugandaLocations";
 import { useEffect, useMemo, useState } from "react";
@@ -15,29 +16,29 @@ const deliveryPillOptions = [
     { label: "Fragile package", value: "fragile_package", icon: "fragile" },
 ];
 
-const selectedPlaceStyle = "border-orange-500 bg-orange-50 text-orange-700";
-const unselectedPlaceStyle = "border-gray-200 bg-white text-gray-700 hover:border-orange-200 hover:bg-orange-50";
+const Icon = ({ type, className = "h-4 w-4" }) => <MarketplaceIcon type={type} className={className} />;
+
+const selectedPlaceStyle = "border-transparent bg-[#fff0e5] text-[#d95708] shadow-[0_3px_10px_rgba(243,106,10,0.08)]";
+const unselectedPlaceStyle = "border-transparent bg-[#f6f5f3] text-[#596477] hover:bg-[#fff4ec]";
 
 const iconMap = {
-    truck: "M3 7h9v8H3V7Zm9 2h4l3 3v3h-7V9Zm-6 10a2 2 0 1 0 0 .1m11 0a2 2 0 1 0 0 .1",
-    shield: "M12 3l7 3v5c0 4.5-3.2 8.8-7 10-3.8-1.2-7-5.5-7-10V6l7-3Z",
-    star: "M12 4.2 14.8 9l5.2.8-3.8 3.8.9 5.2-5.1-2.7-5.1 2.7.9-5.2L4 9.8 9.2 9 12 4.2Z",
-    phone: "M6.8 3.8h2.7L11 8.1 9.2 9.6c1.4 3.1 3.8 5.5 6.9 6.9l1.5-1.8 4.3 1.5v2.7c0 1-0.8 1.9-1.8 1.9C9.3 20.8 3.2 14.7 3.2 7.2c0-1 .8-1.9 1.8-1.9Z",
-    door: "M6 4h10v16H6V4Zm3 8h2",
-    fragile: "M9 3h6l2 5-5 13-5-13 2-5Zm3 5v6m-2 0h4",
-    check: "M20 6 9 17l-5-5",
-    pin: "M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11Zm0-8a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z",
-    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
-    bookmark: "M6.5 4h11v16l-5.5-4-5.5 4V4Z",
+    truck: "delivery",
+    shield: "shield",
+    star: "star",
+    phone: "phone",
+    door: "home",
+    fragile: "warning",
+    check: "check",
+    pin: "pin",
+    clock: "clock",
+    bookmark: "product",
 };
 
 const SectionCard = ({ index, title, icon = "pin", children }) => (
-    <section className="rounded-2xl border border-gray-200 bg-white p-3.5 shadow-[0_12px_28px_rgba(15,23,42,0.03)] sm:p-4">
+    <section className="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(23,36,58,0.055)] transition-shadow duration-200 hover:shadow-[0_11px_28px_rgba(23,36,58,0.075)] sm:p-4">
         <div className="mb-4 flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-orange-50 text-orange-600">
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d={iconMap[icon]} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#fff0e5] text-[#e85c08]">
+                <Icon type={iconMap[icon]} className="h-4 w-4" />
             </span>
             <h3 className="text-[14px] font-extrabold text-gray-950">
                 {index ? `${index}. ` : ""}
@@ -58,21 +59,21 @@ const FieldLabel = ({ children, required = false }) => (
 const Input = ({ className = "", ...props }) => (
     <input
         {...props}
-        className={`w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 ${className}`.trim()}
+        className={`w-full rounded-xl border border-[#eee8e3] bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#ff9b5c] focus:ring-4 focus:ring-[#fff0e5] ${className}`.trim()}
     />
 );
 
 const Select = ({ className = "", ...props }) => (
     <select
         {...props}
-        className={`w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 ${className}`.trim()}
+        className={`w-full rounded-xl border border-[#eee8e3] bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#ff9b5c] focus:ring-4 focus:ring-[#fff0e5] ${className}`.trim()}
     />
 );
 
 const TextArea = ({ className = "", ...props }) => (
     <textarea
         {...props}
-        className={`w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100 ${className}`.trim()}
+        className={`w-full rounded-xl border border-[#eee8e3] bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#ff9b5c] focus:ring-4 focus:ring-[#fff0e5] ${className}`.trim()}
     />
 );
 
@@ -252,8 +253,8 @@ const AddAddress = () => {
 
     return (
         <>
-            <Navbar hideMobileHeader mobilePageTitle="Add Address" />
-            <div className="min-h-screen bg-[#fafafa] px-4 py-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
+            <Navbar hideMobileHeader mobilePageTitle="Add Address" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
+            <div className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.09),transparent_32%),#fffdfb] px-3 py-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
                 <div className="mx-auto max-w-[1540px]">
                     <div className="mb-4 hidden items-center justify-between md:flex">
                         <button
@@ -261,7 +262,7 @@ const AddAddress = () => {
                             onClick={() => router.back()}
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-orange-600"
                         >
-                            <span className="text-lg leading-none text-orange-500">←</span>
+                            <Icon type="arrow" className="h-4 w-4 rotate-180 text-[#e85c08]" />
                             Back to Address Book
                         </button>
                     </div>
@@ -270,11 +271,8 @@ const AddAddress = () => {
                         <div className="min-w-0">
                             <div className="mb-6">
                                 <div className="mb-3 flex items-center gap-3">
-                                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 shadow-sm">
-                                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                            <path d="M9 20v-5h6v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
+                                    <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#fff0e5] text-[#e85c08] shadow-sm">
+                                        <Icon type="home" className="h-5 w-5" />
                                     </span>
                                     <div>
                                         <h1 className="text-xl font-extrabold tracking-tight text-gray-950 sm:text-[1.75rem]">Add Delivery Address</h1>
@@ -305,9 +303,7 @@ const AddAddress = () => {
                                                         onClick={() => setAddress((current) => ({ ...current, label: option.value }))}
                                                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${active ? selectedPlaceStyle : unselectedPlaceStyle}`}
                                                     >
-                                                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                            <path d={iconMap[option.icon]} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                                        </svg>
+                                                        <Icon type={iconMap[option.icon]} className="h-3.5 w-3.5" />
                                                         {option.value}
                                                     </button>
                                                 );
@@ -460,7 +456,7 @@ const AddAddress = () => {
                                         </div>
                                     </div>
 
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-100 bg-orange-50 px-3 py-2.5 text-sm text-orange-700">
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fff5ed] px-3 py-2.5 text-sm text-[#a84c14]">
                                         <span className="min-w-0 flex-1 text-[13px]">
                                             {address.latitude != null && address.longitude != null
                                                 ? `GPS pinned: ${address.latitude}, ${address.longitude}`
@@ -472,9 +468,7 @@ const AddAddress = () => {
                                             disabled={capturingLocation}
                                             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-700 disabled:opacity-60"
                                         >
-                                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                <path d={iconMap.pin} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
+                                            <Icon type={iconMap.pin} className="h-3.5 w-3.5" />
                                             {capturingLocation ? "Locating..." : address.latitude != null ? "Update pin" : "Use my location"}
                                         </button>
                                     </div>
@@ -494,9 +488,7 @@ const AddAddress = () => {
                                                             onClick={() => togglePreference(option.value)}
                                                             className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[12px] font-medium transition ${active ? selectedPlaceStyle : unselectedPlaceStyle}`}
                                                         >
-                                                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                                <path d={iconMap[option.icon]} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                                            </svg>
+                                                            <Icon type={iconMap[option.icon]} className="h-3.5 w-3.5" />
                                                             {option.label}
                                                         </button>
                                                     );
@@ -536,10 +528,7 @@ const AddAddress = () => {
                                             type="submit"
                                             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-600 to-orange-500 px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-orange-200 transition hover:brightness-105"
                                         >
-                                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                <path d="M3 4h3l2 10h9l2-5H8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                                <path d="M10 20h.01M17 20h.01" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
+                                            <Icon type="delivery" className="h-4 w-4" />
                                             Save Delivery Address
                                         </button>
                                     </div>
@@ -551,13 +540,11 @@ const AddAddress = () => {
                             {/* Saved addresses lead: this panel is the actual
                                 "address book", so it should not sit below three
                                 cards of marketing copy. */}
-                            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
+                            <div className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.055)]">
                                 <div className="flex items-center justify-between gap-3">
                                     <h3 className="flex items-center gap-2 text-[14px] font-extrabold text-gray-950">
                                         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
-                                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                <path d={iconMap.bookmark} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
+                                            <Icon type={iconMap.bookmark} className="h-4 w-4" />
                                         </span>
                                         Saved addresses
                                     </h3>
@@ -588,12 +575,10 @@ const AddAddress = () => {
                                                     landmark: saved.landmark || current.landmark,
                                                     postalCode: saved.postalCode || current.postalCode,
                                                 }))}
-                                                className="flex w-full items-center gap-2.5 rounded-xl border border-gray-200 px-3 py-2.5 text-left transition hover:border-orange-300 hover:bg-orange-50"
+                                                className="flex w-full items-center gap-2.5 rounded-xl bg-[#faf9f7] px-3 py-2.5 text-left transition hover:bg-[#fff4ec]"
                                             >
-                                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gray-50 text-gray-500">
-                                                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                        <path d={iconMap.pin} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                                    </svg>
+                                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#fff0e5] text-[#e85c08]">
+                                                    <Icon type={iconMap.pin} className="h-4 w-4" />
                                                 </span>
                                                 <span className="min-w-0 flex-1">
                                                     <span className="block truncate text-[12.5px] font-bold text-gray-950">{saved.fullName}</span>
@@ -605,7 +590,7 @@ const AddAddress = () => {
                                             </button>
                                         ))
                                     ) : (
-                                        <p className="rounded-xl border border-dashed border-gray-200 px-3 py-3 text-[12px] leading-5 text-gray-500">
+                                        <p className="rounded-xl bg-[#faf9f7] px-3 py-3 text-[12px] leading-5 text-gray-500">
                                             No saved addresses yet. The one you add here will appear in this list.
                                         </p>
                                     )}
@@ -615,23 +600,21 @@ const AddAddress = () => {
                             {/* Area context, condensed from three separate cards
                                 into one. Localities render as chips so the list
                                 stays scannable instead of a comma run-on. */}
-                            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
+                            <div className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.055)]">
                                 <div className="flex items-center justify-between gap-2">
                                     <h3 className="text-[14px] font-extrabold text-gray-950">Delivery area</h3>
                                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[10.5px] font-bold text-emerald-700">
-                                        <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                            <path d={iconMap.check} stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
+                                        <Icon type={iconMap.check} className="h-3 w-3" />
                                         We deliver here
                                     </span>
                                 </div>
 
                                 <dl className="mt-3 grid grid-cols-2 gap-2">
-                                    <div className="rounded-xl bg-gray-50 px-3 py-2">
+                                    <div className="rounded-xl bg-[#faf9f7] px-3 py-2">
                                         <dt className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Region</dt>
                                         <dd className="mt-0.5 truncate text-[12.5px] font-bold text-gray-950">{selectedRegionMeta.label}</dd>
                                     </div>
-                                    <div className="rounded-xl bg-gray-50 px-3 py-2">
+                                    <div className="rounded-xl bg-[#faf9f7] px-3 py-2">
                                         <dt className="text-[10px] font-bold uppercase tracking-wide text-gray-400">District</dt>
                                         <dd className="mt-0.5 truncate text-[12.5px] font-bold text-gray-950">{address.district}</dd>
                                     </div>
@@ -646,7 +629,7 @@ const AddAddress = () => {
                                                     key={locality}
                                                     type="button"
                                                     onClick={() => setAddress((current) => ({ ...current, village: locality }))}
-                                                    className="rounded-full border border-gray-200 px-2.5 py-1 text-[11px] font-medium text-gray-600 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                                                    className="rounded-full bg-[#f6f5f3] px-2.5 py-1 text-[11px] font-medium text-gray-600 transition hover:bg-[#fff0e5] hover:text-orange-700"
                                                 >
                                                     {locality}
                                                 </button>
@@ -657,7 +640,7 @@ const AddAddress = () => {
                             </div>
 
                             {/* Three tips, three distinct icons, one line each. */}
-                            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-[0_12px_28px_rgba(15,23,42,0.04)]">
+                            <div className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.055)]">
                                 <h3 className="text-[14px] font-extrabold text-gray-950">Getting it right</h3>
                                 <ul className="mt-3 space-y-2.5">
                                     {[
@@ -667,9 +650,7 @@ const AddAddress = () => {
                                     ].map((item) => (
                                         <li key={item.icon} className="flex items-start gap-2.5">
                                             <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${item.tone}`}>
-                                                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                                    <path d={iconMap[item.icon]} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                                </svg>
+                                                <Icon type={iconMap[item.icon]} className="h-3.5 w-3.5" />
                                             </span>
                                             <span className="text-[12px] leading-[17px] text-gray-600">{item.body}</span>
                                         </li>

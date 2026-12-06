@@ -31,6 +31,8 @@ import { getActiveGateway, isOnlinePaymentMethod, requiresUpfrontPayment } from 
 import { getOrSyncDatabaseUser } from "@/lib/clerkUserSync";
 import { randomUUID } from "crypto";
 import { getPublicProductStatusFilter } from "@/lib/publicProductStatus";
+import { getShortestRoadDistanceKm } from "@/lib/deliveryRouting";
+import { areValidCoordinates } from "@/lib/productLocation";
 
 const sendOrderEvents = (createdOrders, userId, address) => {
   return Promise.allSettled(
@@ -301,7 +303,13 @@ export async function POST(request) {
         subtotal: 0,
         items: [],
         sellerLocation: product.sellerLocation || product.location || "",
+        sellerCoordinates: areValidCoordinates(product.lat, product.lng)
+          ? { lat: Number(product.lat), lng: Number(product.lng) }
+          : null,
       };
+      if (!sellerBucket.sellerCoordinates && areValidCoordinates(product.lat, product.lng)) {
+        sellerBucket.sellerCoordinates = { lat: Number(product.lat), lng: Number(product.lng) };
+      }
 
       sellerBucket.subtotal += price * quantity;
       sellerBucket.items.push({
@@ -313,15 +321,22 @@ export async function POST(request) {
       sellerOrders.set(sellerId, sellerBucket);
     }
 
-    const orderPayloads = Array.from(sellerOrders.values())
+    const orderPayloads = await Promise.all(Array.from(sellerOrders.values())
       .filter(({ items: groupedItems, subtotal, sellerId }) =>
         sellerId && groupedItems.length > 0 && subtotal > 0
       )
-      .map(({ sellerId, items: groupedItems, subtotal, sellerLocation }) => {
+      .map(async ({ sellerId, items: groupedItems, subtotal, sellerLocation, sellerCoordinates }) => {
+        const buyerCoordinates = areValidCoordinates(addressDoc.latitude, addressDoc.longitude)
+          ? { lat: Number(addressDoc.latitude), lng: Number(addressDoc.longitude) }
+          : null;
+        const routeDistanceKm = buyerCoordinates && sellerCoordinates
+          ? await getShortestRoadDistanceKm(sellerCoordinates, buyerCoordinates)
+          : null;
         const deliveryFee = calculateDeliveryFee({
           deliveryMode: normalizedDeliveryMode,
           sellerLocation,
           address: addressDoc,
+          routeDistanceKm,
         });
         const financials = buildOrderFinancials({
           subtotal,
@@ -352,7 +367,7 @@ export async function POST(request) {
           trackingEvents: [createStatusTrackingEvent(ORDER_STATUSES.PLACED)],
           date: Date.now(),
         };
-      });
+      }));
 
     if (orderPayloads.length === 0) {
       return NextResponse.json({ success: false, message: "No valid products found" });

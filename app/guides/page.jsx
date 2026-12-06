@@ -10,7 +10,7 @@ export const metadata = {
 
 const Guides = () => (
   <>
-    <Navbar hideMobileHeader mobilePageTitle="Shopping Guides" showMobilePageSearch={false} />
+    <Navbar hideMobileHeader mobilePageTitle="Shopping Guides" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
     <GuidesPage />
     <Footer />
   </>

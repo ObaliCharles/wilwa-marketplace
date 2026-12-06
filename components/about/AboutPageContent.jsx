@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 import Image from "next/image";
 import { assets } from "@/assets/assets";
 import { useAppContext } from "@/context/AppContext";
@@ -8,40 +9,8 @@ import obaliPhoto from "@/assets/obali.png";
 import laloyoPhoto from "@/assets/laloyo.png";
 import rubangakenePhoto from "@/assets/rubangakene.png";
 
-// One line-icon set at a single 1.7 stroke weight. No emoji anywhere. Every
-// glyph here is drawn so it inherits brand colour and scales cleanly.
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    mission: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-4.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0-3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
-    vision: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
-    values: "M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z",
-    payments: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    delivery: "M3 7h10v8H3V7Zm10 3h4l3 3v2h-7v-5ZM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
-    sellers: "M4 9h16l-1 10H5L4 9Zm3 0V7a5 5 0 0 1 10 0v2M9.5 13l1.8 1.8L15 11",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    prices: "M4 12.5 12.5 4H20v7.5L11.5 20 4 12.5Zm12-4.5h.01",
-    support: "M4 13a8 8 0 0 1 16 0m0 0v3a2 2 0 0 1-2 2h-1v-5h3ZM4 13v5h3v-5H4Z",
-    customers: "M9 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-6 7a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M17 19a6 6 0 0 0-2-4.5",
-    store: "M4 9h16l-1 10H5L4 9Zm3 0V7a5 5 0 0 1 10 0v2",
-    products: "M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3Zm0 0v18m0-9 8.5-4.5M12 12 3.5 7.5",
-    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
-    check: "m5 13 4 4L19 7",
-    arrow: "M5 12h14m0 0-5-5m5 5-5 5",
-    mail: "M3.5 6.5h17v11h-17v-11Zm0 0 8.5 6.5 8.5-6.5",
-    linkedin: "M6 9v9M6 6.01V6M11 18v-5a2.5 2.5 0 0 1 5 0v5M11 9.5V18",
-    x: "m5 5 14 14M19 5 5 19",
-    plus: "M12 5v14M5 12h14",
-    star: "M12 3.6 14.7 9l6 .9-4.35 4.2 1.03 5.9L12 17.2 6.62 20l1.03-5.9L3.3 9.9l6-.9L12 3.6Z",
-    quote: "M9 11H5.5V7.5H9V11Zm0 0c0 3-1.5 4.5-3.5 5.5M18.5 11H15V7.5h3.5V11Zm0 0c0 3-1.5 4.5-3.5 5.5",
-    shield: "M12 3l7 3v5c0 4.5-3.2 8.8-7 10-3.8-1.2-7-5.5-7-10V6l7-3Zm-2.6 8.6 2 2 3.8-4",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+// Filled marketplace glyphs inherit their tone from each surrounding tile.
+const Icon = ({ type, className = "h-5 w-5" }) => <MarketplaceIcon type={type} className={className} />;
 
 const PILLARS = [
   { icon: "mission", tone: "bg-orange-50 text-orange-600", title: "Our Mission", body: "To provide a seamless and reliable online shopping experience while supporting local businesses." },
@@ -110,7 +79,7 @@ const AboutPageContent = ({ about, testimonials = [] }) => {
   ];
 
   return (
-    <main className="bg-white">
+    <main className="bg-[#fffdfb]">
       {/* Hero ------------------------------------------------------------ */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1a1005] via-[#2b1608] to-[#0f172a] text-white">
         <div className="absolute inset-0 opacity-25">
@@ -328,7 +297,7 @@ const AboutPageContent = ({ about, testimonials = [] }) => {
             {JOURNEY.map((entry) => {
               const open = openJourney === entry.year;
               return (
-                <div key={entry.year} className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-orange-100/70">
+                <div key={entry.year} className="overflow-hidden rounded-xl bg-white shadow-[0_7px_22px_rgba(23,36,58,0.06)]">
                   <button
                     type="button"
                     onClick={() => setOpenJourney(open ? "" : entry.year)}
@@ -411,7 +380,7 @@ const AboutPageContent = ({ about, testimonials = [] }) => {
               Cash on delivery. Pay when your order arrives.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <span className="flex h-11 items-center justify-center rounded-lg bg-gray-50 px-3 text-[11px] font-bold text-gray-600 ring-1 ring-gray-100">
+              <span className="flex h-11 items-center justify-center rounded-lg bg-gray-50 px-3 text-[11px] font-bold text-gray-600">
                 Cash on delivery
               </span>
             </div>

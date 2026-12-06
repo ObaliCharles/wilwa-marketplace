@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
 
 const legalTabs = [
   {
@@ -436,29 +437,16 @@ const titleBarStyle = {
 };
 
 const DocumentIllustration = ({ accent = "Overview" }) => (
-  <div className="mx-auto flex w-full max-w-[260px] justify-center py-8">
-    <svg viewBox="0 0 320 180" className="w-full text-slate-900" fill="none" aria-hidden="true">
-      <rect x="20" y="96" width="66" height="42" stroke="currentColor" strokeWidth="2" />
-      <line x1="34" y1="110" x2="72" y2="110" stroke="#f97316" strokeWidth="4" />
-      <line x1="34" y1="122" x2="60" y2="122" stroke="#94a3b8" strokeWidth="2" />
-
-      <path d="M134 32 180 18 226 32V84C226 110 207 130 180 140 153 130 134 110 134 84V32Z" fill="#f97316" />
-      <path d="M167 58h17c9 0 15 4 15 13 0 9-6 14-17 14h-15v16h-14V58h14Zm0 11v15h15c5 0 8-2 8-7 0-5-3-8-8-8h-15Z" fill="white" />
-
-      <rect x="238" y="90" width="54" height="48" stroke="currentColor" strokeWidth="2" />
-      <line x1="250" y1="103" x2="280" y2="103" stroke="#94a3b8" strokeWidth="2" />
-      <line x1="250" y1="115" x2="274" y2="115" stroke="#94a3b8" strokeWidth="2" />
-      <path d="M266 56v22" stroke="currentColor" strokeWidth="2" />
-      <path d="M252 68c0-10 6-16 14-16s14 6 14 16" stroke="currentColor" strokeWidth="2" />
-
-      <line x1="86" y1="138" x2="134" y2="138" stroke="#94a3b8" strokeWidth="2" />
-      <line x1="226" y1="138" x2="238" y2="138" stroke="#94a3b8" strokeWidth="2" />
-      <line x1="292" y1="138" x2="304" y2="138" stroke="#94a3b8" strokeWidth="2" />
-
-      <text x="160" y="168" textAnchor="middle" fill="#475569" fontSize="12" fontWeight="700" letterSpacing="2">
-        {accent.toUpperCase()}
-      </text>
-    </svg>
+  <div className="mx-auto flex w-full max-w-[260px] flex-col items-center py-7">
+    <div className="relative flex h-24 w-24 items-center justify-center rounded-[2rem] bg-gradient-to-br from-[#fff2e5] to-[#ffdcbf] shadow-[0_12px_28px_rgba(206,99,27,0.16)]">
+      <span className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_7px_18px_rgba(243,106,10,0.28)]">
+        <MarketplaceIcon type="shield" className="h-9 w-9" />
+      </span>
+      <span className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-2xl bg-white text-[#f36a0a] shadow-[0_5px_14px_rgba(23,36,58,0.12)]">
+        <MarketplaceIcon type="orders" className="h-[18px] w-[18px]" />
+      </span>
+    </div>
+    <span className="mt-3 rounded-full bg-[#fff0e5] px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#d95808]">{accent}</span>
   </div>
 );
 

@@ -3,7 +3,7 @@
 import { useAppContext } from "@/context/AppContext";
 import { DELIVERY_MODES, PAYMENT_METHODS, calculateDeliveryFee } from "@/lib/orderLifecycle";
 import axios from "axios";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 const PAYMENT_METHOD_SAVE_KEY = "kw_checkout_payment_method";
@@ -41,6 +41,7 @@ const OrderSummary = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [userAddresses, setUserAddresses] = useState([]);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [feeEstimate, setFeeEstimate] = useState({ amount: 0, loading: false, distanceBased: false });
   const [deliveryMode, setDeliveryMode] = useState(DELIVERY_MODES.DELIVERY);
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS.COD);
   // One idempotency key per checkout attempt: reused across retries of the
@@ -70,34 +71,58 @@ const OrderSummary = () => {
   };
   const cartItemCount = Object.values(resolvedCartItems).filter((quantity) => quantity > 0).length;
 
-  const estimatedDeliveryFee = useMemo(() => {
+  useEffect(() => {
+    let cancelled = false;
     if (!selectedAddress || deliveryMode === DELIVERY_MODES.PICKUP) {
-      return 0;
+      setFeeEstimate({ amount: 0, loading: false, distanceBased: false });
+      return () => { cancelled = true; };
+    }
+
+    const items = Object.entries(resolvedCartItems)
+      .filter(([, quantity]) => quantity > 0)
+      .map(([product, quantity]) => ({ product, quantity }));
+    if (!items.length) {
+      setFeeEstimate({ amount: 0, loading: false, distanceBased: false });
+      return () => { cancelled = true; };
     }
 
     const sellerLocations = new Map();
-
-    Object.entries(resolvedCartItems).forEach(([productId, quantity]) => {
-      if (quantity <= 0) {
-        return;
-      }
-
+    items.forEach(({ product: productId }) => {
       const product = products.find((entry) => entry._id === productId);
-      if (!product?.userId) {
-        return;
-      }
-
-      if (!sellerLocations.has(product.userId)) {
+      if (product?.userId && !sellerLocations.has(product.userId)) {
         sellerLocations.set(product.userId, product.sellerLocation || product.location || "");
       }
     });
-
-    return Array.from(sellerLocations.values()).reduce((sum, sellerLocation) => sum + calculateDeliveryFee({
+    const fallbackAmount = [...sellerLocations.values()].reduce((sum, sellerLocation) => sum + calculateDeliveryFee({
       deliveryMode,
       sellerLocation,
       address: selectedAddress,
     }), 0);
-  }, [deliveryMode, products, resolvedCartItems, selectedAddress]);
+    setFeeEstimate({ amount: fallbackAmount, loading: true, distanceBased: false });
+
+    const updateEstimate = async () => {
+      try {
+        const token = await getToken();
+        const { data } = await axios.post("/api/order/delivery-estimate", {
+          address: selectedAddress._id,
+          items,
+          deliveryMode,
+        }, { headers: { Authorization: `Bearer ${token}` } });
+        if (cancelled || !data.success) return;
+        setFeeEstimate({
+          amount: Number(data.deliveryFee) || 0,
+          loading: false,
+          distanceBased: Boolean(data.distanceBased),
+        });
+      } catch {
+        if (!cancelled) setFeeEstimate({ amount: fallbackAmount, loading: false, distanceBased: false });
+      }
+    };
+    void updateEstimate();
+    return () => { cancelled = true; };
+  }, [deliveryMode, getToken, products, resolvedCartItems, selectedAddress]);
+
+  const estimatedDeliveryFee = feeEstimate.amount;
 
   const totalAmount = cartAmount + estimatedDeliveryFee;
 
@@ -209,10 +234,10 @@ const OrderSummary = () => {
   ].filter(Boolean).join(", ");
 
   return (
-    <aside className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-100 sm:p-4">
+    <aside className="rounded-[1.5rem] bg-white p-3.5 shadow-[0_10px_28px_rgba(23,36,58,0.075)] sm:p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-bold text-gray-950">Summary</h2>
-        <span className="text-[11px] text-gray-500">{cartItemCount} item{cartItemCount === 1 ? "" : "s"}</span>
+        <h2 className="text-sm font-bold tracking-tight text-[#17243a]">Order summary</h2>
+        <span className="rounded-full bg-[#fff0e5] px-2.5 py-1 text-[10px] font-bold text-[#e85c08]">{cartItemCount} item{cartItemCount === 1 ? "" : "s"}</span>
       </div>
 
       {/* Step indicator: cart → address → payment → place order */}
@@ -223,12 +248,12 @@ const OrderSummary = () => {
           ["Payment", Boolean(paymentMethod)],
         ].map(([label, done], index) => (
           <React.Fragment key={label}>
-            {index > 0 ? <span className={`h-px flex-1 ${done ? "bg-orange-400" : "bg-gray-200"}`} /> : null}
+            {index > 0 ? <span className={`h-0.5 flex-1 rounded-full ${done ? "bg-[#ff9a56]" : "bg-[#eee9e5]"}`} /> : null}
             <span className="flex items-center gap-1">
-              <span className={`flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-bold ${done ? "bg-orange-600 text-white" : "bg-gray-200 text-gray-500"}`}>
+              <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-bold ${done ? "bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-sm" : "bg-[#f0ece8] text-[#8991a0]"}`}>
                 {done ? "✓" : index + 1}
               </span>
-              <span className={`text-[9.5px] font-semibold ${done ? "text-gray-800" : "text-gray-400"}`}>{label}</span>
+              <span className={`text-[9.5px] font-semibold ${done ? "text-[#354158]" : "text-[#a0a6b1]"}`}>{label}</span>
             </span>
           </React.Fragment>
         ))}
@@ -249,7 +274,7 @@ const OrderSummary = () => {
           <div className="relative">
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-2 rounded-lg bg-gray-50 px-2 py-1.5 text-left text-[11px] text-gray-700"
+              className="flex w-full items-center justify-between gap-2 rounded-xl bg-[#fffaf6] px-3 py-2 text-left text-[11px] text-[#354158]"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               disabled={isPlacingOrder}
             >
@@ -304,7 +329,7 @@ const OrderSummary = () => {
                 className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                   deliveryMode === mode
                     ? "bg-orange-600 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    : "bg-[#f7f4f1] text-[#677084] hover:bg-[#f0ece8]"
                 }`}
               >
                 {label}
@@ -325,7 +350,7 @@ const OrderSummary = () => {
                   onClick={() => choosePaymentMethod(option.value)}
                   disabled={isPlacingOrder}
                   className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition ${
-                    isSelected ? "bg-orange-50 ring-1 ring-orange-300" : "bg-gray-50 hover:bg-gray-100"
+                    isSelected ? "bg-gradient-to-r from-[#fff4e9] to-[#fffaf6] shadow-[inset_3px_0_0_#f36a0a]" : "bg-[#faf9f7] hover:bg-[#fff4e9]"
                   }`}
                 >
                   <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border ${isSelected ? "border-orange-600" : "border-gray-300"}`}>
@@ -351,16 +376,18 @@ const OrderSummary = () => {
           )}
         </div>
 
-        <div className="space-y-1 border-t border-gray-100 pt-2 text-[11px]">
+        <div className="space-y-1.5 border-t border-[#f2eeea] pt-2.5 text-[11px]">
           <div className="flex justify-between text-gray-600">
             <span>Subtotal</span>
             <span className="font-medium text-gray-900">{formatCurrency(cartAmount)}</span>
           </div>
           <div className="flex justify-between text-gray-600">
             <span>{deliveryMode === DELIVERY_MODES.PICKUP ? "Pickup" : "Delivery"}</span>
-            <span className="font-medium text-emerald-600">{estimatedDeliveryFee === 0 ? "Free" : formatCurrency(estimatedDeliveryFee)}</span>
+            <span className={`font-semibold ${feeEstimate.loading ? "text-[#8991a0]" : "text-emerald-600"}`}>
+              {feeEstimate.loading ? "Updating…" : estimatedDeliveryFee === 0 ? "Free" : formatCurrency(estimatedDeliveryFee)}
+            </span>
           </div>
-          <div className="flex justify-between border-t border-gray-100 pt-1.5 text-sm font-bold text-gray-950">
+          <div className="flex justify-between border-t border-[#f2eeea] pt-2 text-sm font-extrabold text-[#17243a]">
             <span>Total</span>
             <span>{formatCurrency(totalAmount)}</span>
           </div>
@@ -371,7 +398,7 @@ const OrderSummary = () => {
         type="button"
         onClick={createOrder}
         disabled={isPlacingOrder || cartItemCount === 0}
-        className="mt-2.5 w-full rounded-lg bg-orange-600 py-2 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-3 w-full rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(243,106,10,0.24)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <span className="flex items-center justify-center gap-2">
           {isPlacingOrder ? (
@@ -386,9 +413,9 @@ const OrderSummary = () => {
       </button>
 
       {/* Show only the payment method currently offered in checkout. */}
-      <div className="mt-2.5 border-t border-gray-100 pt-2.5">
+      <div className="mt-3 border-t border-[#f2eeea] pt-2.5">
         <div className="flex flex-wrap items-center justify-center gap-1.5">
-          <span className="flex h-6 items-center rounded bg-gray-50 px-1.5 text-[8.5px] font-bold text-gray-600">Cash on delivery</span>
+          <span className="flex h-6 items-center rounded-full bg-[#fff4e9] px-2.5 text-[9px] font-bold text-[#8a5b3d]">Cash on delivery</span>
         </div>
         <p className="mt-1.5 flex items-center justify-center gap-1 text-center text-[10px] text-gray-400">
           <svg className="h-3 w-3 text-emerald-600" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5c0 4.4-2.9 8.4-7 10-4.1-1.6-7-5.6-7-10V6l7-3Zm-2.6 8.6 2 2 3.8-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>

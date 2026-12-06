@@ -16,7 +16,6 @@ const publicPages = [
   "/guides",
   "/legal",
   "/affiliates",
-  "/careers",
   "/press",
 ];
 

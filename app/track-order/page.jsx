@@ -9,6 +9,7 @@ import { useAppContext } from "@/context/AppContext";
 import { CUSTOMER_TRACKING_STEPS, getCustomerTrackingStepIndex } from "@/lib/orderTracking";
 import { isTerminalOrderStatus } from "@/lib/orderLifecycle";
 import { getOrderStatusBadgeClass, getOrderStatusDisplay } from "@/lib/orderUi";
+import Skeleton from "@/components/Skeleton";
 
 const formatDateTime = (value) => {
   if (!value) return "Just now";
@@ -68,22 +69,23 @@ const TrackOrderPage = () => {
 
   return (
     <>
-      <Navbar hideMobileHeader mobilePageTitle="Track Order" showMobilePageSearch={false} />
-      <main className="min-h-screen bg-[#f6f7fb] px-3 pb-10 pt-4 sm:px-6 md:px-10">
+      <Navbar hideMobileHeader mobilePageTitle="Track Order" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
+      <main className="min-h-screen bg-[#fffaf6] px-3 pb-10 pt-4 sm:px-6 md:px-10">
         <div className="mx-auto max-w-6xl">
-          <header className="reveal-up overflow-hidden rounded-2xl bg-gray-950 p-5 text-white shadow-[0_22px_60px_rgba(15,23,42,0.22)] md:p-7">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-300">Live order tracking</p>
+          <header className="reveal-up relative isolate overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#fff0e2] via-[#fff8f2] to-[#ffe3ce] p-5 text-[#17243a] shadow-[0_12px_30px_rgba(206,99,27,0.12)] md:p-7">
+            <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 -z-10 h-40 w-40 rounded-full bg-[#ffb579]/25 blur-2xl" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#e85c08]">Live order tracking</p>
             <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <h1 className="text-2xl font-black tracking-tight md:text-4xl">Follow every handoff</h1>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                <h1 className="text-2xl font-black tracking-tight text-[#17243a] md:text-4xl">Follow every handoff</h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#606b7e]">
                   See where your order is, who is handling it, and what changed most recently.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => navigate("/my-orders")}
-                className="w-fit rounded-full bg-white px-5 py-2.5 text-xs font-bold text-gray-950 hover:bg-orange-50"
+                className="w-fit rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] px-5 py-2.5 text-xs font-bold text-white shadow-[0_5px_14px_rgba(243,106,10,0.24)] transition hover:brightness-105"
               >
                 View all orders
               </button>
@@ -91,11 +93,19 @@ const TrackOrderPage = () => {
           </header>
 
           {loading ? (
-            <section className="mt-4 rounded-2xl bg-white p-8 text-center text-sm text-gray-500 shadow-sm ring-1 ring-gray-100">
-              Loading your orders...
+            <section className="mt-4 grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]" aria-busy="true" aria-label="Loading order tracking">
+              <div className="rounded-2xl bg-white p-3 shadow-[0_7px_22px_rgba(23,36,58,0.055)]">
+                <Skeleton className="h-3 w-16 rounded-full" />
+                <div className="mt-3 space-y-2">{[0, 1, 2].map((item) => <div key={item} className="rounded-xl bg-[#fffaf6] p-3"><Skeleton className="h-4 w-28 rounded-full" /><Skeleton className="mt-2 h-3 w-20 rounded-full" /></div>)}</div>
+              </div>
+              <div className="rounded-2xl bg-white p-4 shadow-[0_7px_22px_rgba(23,36,58,0.055)] sm:p-5">
+                <div className="flex items-center justify-between gap-3"><div className="space-y-2"><Skeleton className="h-5 w-36 rounded-full" /><Skeleton className="h-3 w-24 rounded-full" /></div><Skeleton className="h-7 w-20 rounded-full bg-[#fff0e5]" /></div>
+                <Skeleton className="mt-5 h-20 w-full rounded-xl bg-[#fffaf6]" />
+                <div className="mt-5 space-y-4">{[0, 1, 2, 3].map((item) => <div key={item} className="flex gap-3"><Skeleton className="h-8 w-8 shrink-0 rounded-full bg-[#fff0e5]" /><div className="flex-1 space-y-2"><Skeleton className="h-4 w-32 rounded-full" /><Skeleton className="h-3 w-4/5 rounded-full" /></div></div>)}</div>
+              </div>
             </section>
           ) : !orders.length ? (
-            <section className="mt-4 rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-gray-100">
+            <section className="mt-4 rounded-2xl bg-white p-8 text-center shadow-sm">
               <p className="text-sm font-semibold text-gray-900">No orders to track yet</p>
               <button type="button" onClick={() => navigate("/all-products")} className="mt-3 rounded-full bg-orange-600 px-5 py-2.5 text-xs font-bold text-white">
                 Start shopping
@@ -103,7 +113,7 @@ const TrackOrderPage = () => {
             </section>
           ) : (
             <section className="mt-4 grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
-              <aside className="reveal-up min-w-0 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-gray-100">
+              <aside className="reveal-up min-w-0 rounded-2xl bg-white p-3 shadow-sm">
                 <h2 className="px-1 text-xs font-black uppercase tracking-[0.12em] text-gray-400">Orders</h2>
                 {/* Horizontal rail on small screens so the detail panel stays reachable; vertical list from lg up. */}
                 <div className="scrollbar-none mt-2 flex gap-2 overflow-x-auto pb-1 lg:block lg:space-y-1.5 lg:overflow-x-visible lg:pb-0">
@@ -113,7 +123,7 @@ const TrackOrderPage = () => {
                       type="button"
                       aria-pressed={selectedOrder?._id === order._id}
                       onClick={() => setSelectedOrderId(order._id)}
-                      className={`w-56 shrink-0 rounded-xl p-3 text-left transition lg:w-full ${selectedOrder?._id === order._id ? "bg-gray-950 text-white shadow-lg" : "bg-gray-50 text-gray-800 hover:bg-orange-50"}`}
+                      className={`w-56 shrink-0 rounded-xl p-3 text-left transition lg:w-full ${selectedOrder?._id === order._id ? "bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a] text-white shadow-[0_8px_20px_rgba(243,106,10,0.24)]" : "bg-[#fffaf6] text-gray-800 hover:bg-orange-50"}`}
                     >
                       <span className="flex items-center justify-between gap-2">
                         <span className="text-sm font-bold"><OrderCode order={order} /></span>
@@ -127,7 +137,7 @@ const TrackOrderPage = () => {
                 </div>
               </aside>
 
-              <article className="reveal-up min-w-0 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100 md:p-5">
+              <article className="reveal-up min-w-0 rounded-2xl bg-white p-4 shadow-sm md:p-5">
                 <div className="flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-orange-600"><OrderCode order={selectedOrder} /></p>

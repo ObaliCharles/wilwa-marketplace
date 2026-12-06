@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useAppContext } from "@/context/AppContext";
 import { buildTopCategoryRail, categoryMatchesSelection, buildCategoryHref } from "@/lib/marketplaceCategories";
+import ProductCard from "@/components/ProductCard";
 
 const categoryHref = (category, subcategory) => {
   if (!subcategory) return buildCategoryHref(category);
@@ -16,19 +17,19 @@ const CategoryTile = ({ label, icon, imageUrl, onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="flex min-w-0 flex-col items-center justify-center rounded-lg bg-white text-center ring-1 ring-gray-100/80 transition-all duration-150 hover:shadow-md active:scale-[0.97]"
+    className="group flex h-[7rem] min-w-0 flex-col items-center justify-between rounded-[1.05rem] border border-[#f1eeec] bg-white px-1 pb-1 pt-1.5 text-center shadow-[0_3px_11px_rgba(23,36,58,0.045)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(23,36,58,0.085)] active:scale-[0.98]"
   >
-    <span className="flex w-full items-center justify-center h-[3.2rem] p-1.5">
+    <span className="flex h-[4.4rem] w-full items-center justify-center p-1">
       {imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt={label} className="h-full w-full object-contain" loading="eager" fetchPriority="high" decoding="async" />
+        <img src={imageUrl} alt={label} className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105" loading="eager" fetchPriority="high" decoding="async" />
       ) : (
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-50 text-base text-gray-400">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff2e7] text-xl text-[#17243a]">
           {icon || "🏷️"}
         </span>
       )}
     </span>
-    <span className="line-clamp-2 min-h-[18px] px-1 pb-1.5 text-center font-medium text-gray-800 text-[9px] leading-[11px]">
+    <span className="line-clamp-2 min-h-6 px-0.5 text-center text-[10.5px] font-semibold leading-[0.85rem] text-[#17243a]">
       {label}
     </span>
   </button>
@@ -67,6 +68,12 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 
   const currentSubcategories = subcategoriesFor(currentDepartment?.value);
+  const currentDepartmentProducts = useMemo(
+    () => currentDepartment
+      ? storefrontProducts.filter((product) => categoryMatchesSelection(product?.category, currentDepartment.value))
+      : [],
+    [currentDepartment, storefrontProducts]
+  );
 
   // One pass over the catalogue instead of a filter per department.
   const countsByDepartment = useMemo(() => {
@@ -176,8 +183,8 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
       {/* Fills exactly the space above the fixed bottom dock, so the rail's
           bottom edge meets the dock with no gap. Driven by --app-dock-h rather
           than a hardcoded height, which is what drifted when the dock shrank. */}
-      <main className="flex h-[calc(100dvh-var(--app-dock-h))] min-h-0 overflow-hidden bg-[#f5f7fb] lg:hidden">
-        <aside className="category-rail-scroll h-full w-[5.45rem] shrink-0 overflow-y-auto border-r border-gray-100 bg-white shadow-[4px_0_18px_rgba(15,23,42,0.04)] min-[390px]:w-[5.85rem]">
+      <main className="flex h-[calc(100dvh_-_var(--app-dock-h)_-_3.5rem)] min-h-0 overflow-hidden bg-white lg:hidden">
+        <aside className="category-rail-scroll h-full w-[5.45rem] shrink-0 overflow-y-auto border-r border-[#f3f1ef] bg-white min-[390px]:w-[5.85rem]">
           <div className="flex flex-col">
             {departments.map((department) => {
               const active = department.value === currentDepartment?.value;
@@ -186,12 +193,12 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
                   key={department.value}
                   type="button"
                   onClick={() => setSelectedDepartmentValue(department.value)}
-                  className={`relative flex h-[4.6rem] w-full items-center justify-center border-b border-gray-100 px-1.5 text-center transition ${
-                    active ? "bg-orange-50/70" : "active:bg-gray-50"
+                  className={`relative flex h-[4.55rem] w-full items-center justify-center rounded-r-[1.2rem] px-1.5 text-center transition ${
+                    active ? "bg-[#fff0e5]" : "active:bg-gray-50/70"
                   }`}
                 >
-                  {active ? <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-orange-600" /> : null}
-                  <span className={`line-clamp-2 leading-tight ${active ? "font-bold text-gray-950" : "font-medium text-gray-500"} text-[9px] min-[390px]:text-[10px]`}>
+                  {active ? <span className="absolute left-0 top-2 bottom-2 w-[4px] rounded-r-full bg-[#ff6a00]" /> : null}
+                  <span className={`line-clamp-2 px-0.5 text-[11px] leading-[1.15rem] min-[390px]:text-[12px] ${active ? "font-semibold text-[#17243a]" : "font-normal text-[#475268]"}`}>
                     {department.label}
                   </span>
                 </button>
@@ -200,25 +207,20 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
           </div>
         </aside>
 
-        <section className="scrollbar-none h-full min-w-0 flex-1 overflow-y-auto px-2.5 py-3 min-[390px]:px-3">
-          <div className="sticky top-0 z-10 -mx-2.5 mb-3 bg-[#f5f7fb]/95 px-2.5 pb-2 backdrop-blur min-[390px]:-mx-3 min-[390px]:px-3">
-            <h1 className="text-base font-black text-gray-950">{currentDepartment?.label}</h1>
-            <p className="text-[11px] font-medium text-gray-500">{categoryProductCount} item{categoryProductCount === 1 ? "" : "s"} in this category</p>
-          </div>
-
+        <section className="scrollbar-none h-full min-w-0 flex-1 overflow-y-auto px-3 pb-3 pt-3 min-[390px]:px-3.5">
           <div className="space-y-2.5">
             {currentSubcategories.length > 0 ? (
               <section>
-                <div className="flex items-center justify-between mb-1.5 px-0.5">
-                  <h2 className="text-[12px] font-bold text-gray-800">Browse {currentDepartment?.label}</h2>
-                  <button type="button" onClick={() => goToCategory(currentDepartment.value)} className="flex items-center gap-0.5 text-[10px] font-medium text-orange-600">
+                <div className="mb-1.5 flex items-center justify-between px-0.5">
+                  <h2 className="text-[14px] font-semibold tracking-[-0.025em] text-[#17243a]">{currentDepartment?.label}</h2>
+                  <button type="button" onClick={() => goToCategory(currentDepartment.value)} className="flex items-center gap-1 text-[11px] font-semibold text-[#f36a0a]">
                     See All
                     <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                   </button>
                 </div>
 
-                <div className="rounded-xl bg-white p-2 shadow-sm ring-1 ring-gray-100">
-                  <div className="grid grid-cols-3 gap-2">
+                <div className="py-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {currentSubcategories.map((subcategory) => (
                       <CategoryTile
                         key={subcategory._id}
@@ -232,8 +234,8 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
                 </div>
               </section>
             ) : (
-              <section className="rounded-xl bg-white p-5 text-center shadow-sm ring-1 ring-gray-100">
-                <p className="text-sm font-semibold text-gray-800">No subcategories set up for {currentDepartment?.label} yet</p>
+              <section className="rounded-2xl bg-[#fff7f1] p-5 text-center shadow-[0_5px_16px_rgba(23,36,58,0.055)]">
+                <p className="text-sm font-semibold text-[#17243a]">No subcategories set up for {currentDepartment?.label} yet</p>
                 <p className="mt-1 text-xs text-gray-500">
                   {categoryProductCount > 0
                     ? `There ${categoryProductCount === 1 ? "is" : "are"} ${categoryProductCount} item${categoryProductCount === 1 ? "" : "s"} in this category.`
@@ -248,6 +250,17 @@ const CategoryBrowserPage = ({ initialProducts = [] }) => {
                 </button>
               </section>
             )}
+
+            {currentDepartmentProducts.length > 0 ? (
+              <section className="pt-2">
+                <h2 className="mb-2 text-[14px] font-semibold tracking-[-0.025em] text-[#17243a]">Shop this category</h2>
+                <div className="grid grid-cols-2 items-stretch gap-2">
+                  {currentDepartmentProducts.map((product, index) => (
+                    <ProductCard key={product._id || `${currentDepartment.value}-${index}`} product={product} listingStyle compactAddButton />
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </div>
         </section>
       </main>

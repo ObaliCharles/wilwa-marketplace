@@ -1,31 +1,14 @@
 'use client'
 
 import React from "react";
+import MarketplaceIcon from "@/components/MarketplaceIcon";
+import { CartIcon } from "@/assets/assets";
 import { useAppContext } from "@/context/AppContext";
 
 // Every step below describes what the app actually does today. Cash and
 // mobile money are both collected on delivery, orders split per seller, and
 // the return window is the 7 days enforced in lib/orderLifecycle.
-const Icon = ({ type, className = "h-5 w-5" }) => {
-  const paths = {
-    search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5-2 5 5",
-    cart: "M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
-    address: "M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11Zm0-8a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z",
-    pay: "M3 7.5h18v9H3v-9Zm0 3.5h18M6.5 14h3",
-    track: "M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Zm0 0L12 12m0 0 8.5-4.5M12 12v9",
-    confirm: "m5 13 4 4L19 7",
-    split: "M6 4v6a4 4 0 0 0 4 4h8m0 0-3-3m3 3-3 3M6 14v6",
-    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
-    returns: "M4 9h11a4.5 4.5 0 0 1 0 9h-4M4 9l3.5-3.5M4 9l3.5 3.5",
-    chat: "M20 12a7 7 0 0 1-9.9 6.4L4 20l1.6-6.1A7 7 0 1 1 20 12Z",
-  };
-
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d={paths[type]} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-};
+const Icon = ({ type, className = "h-5 w-5" }) => type === "cart" ? <CartIcon className={className} /> : <MarketplaceIcon type={type} className={className} />;
 
 const steps = [
   {
@@ -115,7 +98,7 @@ const ShoppingHelpPage = () => {
   const { navigate } = useAppContext();
 
   return (
-    <main className="min-h-screen bg-[#f6f7fb] pb-10">
+    <main className="min-h-screen bg-[#fffaf6] pb-10">
       <section className="bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500 px-4 pb-8 pt-7 text-white sm:px-6 md:pb-10 md:pt-10">
         <div className="mx-auto max-w-4xl">
           <h1 className="animate-page-enter text-[24px] font-black leading-tight tracking-tight md:text-[34px]">

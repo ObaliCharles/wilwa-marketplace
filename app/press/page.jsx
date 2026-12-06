@@ -10,7 +10,7 @@ export const metadata = {
 
 const Press = () => (
   <>
-    <Navbar hideMobileHeader mobilePageTitle="Press & Media" showMobilePageSearch={false} />
+      <Navbar hideMobileHeader mobilePageTitle="Press & Media" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
     <PressPage />
     <Footer />
   </>

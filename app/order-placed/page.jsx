@@ -62,7 +62,9 @@ const OrderPlacedContent = () => {
 
   useEffect(() => {
     if (!reference) {
-      const timer = setTimeout(() => router.push('/my-orders'), 5000)
+      // Replace the confirmation entry so Back never returns to this page and
+      // triggers the same redirect a second time.
+      const timer = setTimeout(() => router.replace('/my-orders'), 5000)
       return () => clearTimeout(timer)
     }
 
@@ -148,7 +150,7 @@ const OrderPlacedContent = () => {
       <div className='flex flex-wrap justify-center gap-2.5'>
         <button
           type='button'
-          onClick={() => router.push('/my-orders')}
+          onClick={() => router.replace('/my-orders')}
           className='rounded-full bg-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700'
         >
           View my orders

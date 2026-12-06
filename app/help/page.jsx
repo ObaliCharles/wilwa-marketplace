@@ -11,7 +11,7 @@ export const metadata = {
 const HelpPage = () => {
   return (
     <>
-      <Navbar hideMobileHeader mobilePageTitle="Help Center" showMobilePageSearch={false} />
+      <Navbar hideMobileHeader mobilePageTitle="Help Center" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
       <HelpCenterPage />
       <Footer />
     </>

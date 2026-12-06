@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useState } from "react";
-import { assets } from "@/assets/assets";
+import { CartIcon } from "@/assets/assets";
 import OrderSummary from "@/components/OrderSummary";
 import CartItemRow, { CartProductImage } from "@/components/CartItemRow";
 import Image from "next/image";
@@ -12,11 +12,12 @@ import { categoryMatchesSelection } from "@/lib/marketplaceCategories";
 import { sortProductsForLiveShowcase } from "@/lib/liveCommerce";
 
 const CartItemSkeleton = () => (
-  <article className="flex gap-2.5 rounded-lg bg-white p-2 ring-1 ring-gray-100">
-    <Skeleton className="h-12 w-12 shrink-0 rounded-md" />
-    <div className="min-w-0 flex-1 space-y-1.5">
-      <Skeleton className="h-3 w-3/4 rounded-full" />
-      <Skeleton className="h-3 w-1/3 rounded-full" />
+  <article className="flex gap-3 rounded-2xl bg-white p-3 shadow-[0_7px_22px_rgba(23,36,58,0.06)]">
+    <Skeleton className="h-16 w-16 shrink-0 rounded-xl bg-[#faf8f6]" />
+    <div className="min-w-0 flex-1 py-0.5">
+      <Skeleton className="h-3.5 w-3/4 rounded-full" />
+      <Skeleton className="mt-2 h-3 w-1/3 rounded-full" />
+      <div className="mt-2 flex items-center justify-between"><Skeleton className="h-7 w-20 rounded-full bg-[#fff0e5]" /><Skeleton className="h-3.5 w-16 rounded-full" /></div>
     </div>
   </article>
 );
@@ -59,21 +60,21 @@ const Cart = () => {
   return (
     <>
       <Navbar hideMobileHeader />
-      <main className="mx-auto min-h-screen max-w-5xl px-3 pb-8 pt-0 sm:px-6 md:py-4 lg:px-8">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.10),transparent_32%),radial-gradient(ellipse_at_0%_100%,rgba(255,122,26,0.06),transparent_28%),#fffdfb] px-3 pb-8 pt-0 sm:px-6 md:py-4 lg:px-8">
         {/* Matches the compact MobilePageHeader in Navbar. The negative margin
             has to track the main's padding at every breakpoint or the bar stops
             being full-bleed between sm and md. */}
-        <div className="sticky top-0 z-30 -mx-3 mb-2 border-b border-gray-200/80 bg-[#f8fafc]/95 px-3 pb-1.5 pt-2.5 backdrop-blur-sm sm:-mx-6 sm:px-6 md:hidden">
+        <div className="sticky top-0 z-30 -mx-3 mb-3 bg-white px-3 pb-2 pt-2.5 shadow-[0_5px_18px_rgba(23,36,58,0.045)] sm:-mx-6 sm:px-6 md:hidden">
           <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={() => window.history.back()} aria-label="Go back" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-700">
+            <button type="button" onClick={() => window.history.back()} aria-label="Go back" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f4f1] text-[#17243a]">
               <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none"><path d="M15 5 8 12l7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
-            <h1 className="truncate text-[13px] font-bold text-gray-950">Checkout ({cartCount})</h1>
+            <h1 className="truncate text-[15px] font-bold tracking-tight text-[#17243a]">Your Cart <span className="ml-1 text-[11px] font-semibold text-[#8991a0]">({cartCount})</span></h1>
             <button
               type="button"
               onClick={() => visibleCartItemIds.forEach((id) => updateCartQuantity(id, 0))}
               disabled={visibleCartItemIds.length === 0}
-              className="shrink-0 text-[11px] font-medium text-gray-500 disabled:opacity-40"
+              className="shrink-0 rounded-full bg-[#fff0e5] px-3 py-1.5 text-[10px] font-bold text-[#e85c08] transition hover:bg-[#ffe5d2] disabled:opacity-40"
             >
               Clear
             </button>
@@ -82,22 +83,24 @@ const Cart = () => {
 
         <div className="mx-auto w-full max-w-5xl">
           <header className="hidden md:block mb-3">
-            <h1 className="text-lg font-bold text-gray-950">Checkout</h1>
-            <p className="text-[11px] text-gray-500">{cartCount} item{cartCount === 1 ? "" : "s"}</p>
+            <h1 className="text-xl font-bold tracking-tight text-[#17243a]">Your Cart</h1>
+            <p className="mt-0.5 text-xs font-medium text-[#737d8e]">{cartCount} item{cartCount === 1 ? "" : "s"} ready for checkout</p>
           </header>
 
           {/* Two-pane from md up. Tablets have the width for it, and waiting
               until lg left an awkward full-width summary on iPad portrait. */}
           <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_16rem] md:gap-4 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
-            <section className="space-y-2">
+            <section className="space-y-3">
               {isCartHydrating && Array.from({ length: Math.max(1, Math.min(visibleCartItemIds.length || 2, 3)) }).map((_, i) => (
                 <CartItemSkeleton key={i} />
               ))}
 
               {!isCartHydrating && visibleCartItemIds.length === 0 && (
-                <div className="rounded-xl bg-white px-5 py-8 text-center ring-1 ring-gray-100">
-                  <p className="text-sm font-medium text-gray-700">Cart is empty</p>
-                  <button type="button" onClick={() => navigate("/all-products")} className="mt-2 rounded-lg bg-orange-600 px-4 py-2 text-xs font-semibold text-white">Browse products</button>
+                <div className="rounded-[1.5rem] bg-white px-5 py-9 text-center shadow-[0_10px_28px_rgba(23,36,58,0.07)]">
+                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fff3e9] to-[#ffe2cb] text-[#f36a0a] shadow-[0_6px_16px_rgba(200,91,24,0.12)]"><CartIcon className="h-7 w-7" /></span>
+                  <p className="mt-3 text-base font-bold text-[#17243a]">Your cart is waiting</p>
+                  <p className="mt-1 text-xs text-[#737d8e]">Find something you love and it will show up here.</p>
+                  <button type="button" onClick={() => navigate("/all-products")} className="mt-4 rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] px-5 py-2.5 text-xs font-bold text-white shadow-[0_5px_14px_rgba(243,106,10,0.24)] transition hover:brightness-105">Browse products</button>
                 </div>
               )}
 
@@ -129,12 +132,12 @@ const Cart = () => {
 
           {crossSellProducts.length > 0 ? (
             <section className="mt-6">
-              <h2 className="mb-2.5 text-sm font-bold text-gray-950">You may also like</h2>
+              <h2 className="mb-2.5 text-base font-bold tracking-tight text-[#17243a]">You may also like</h2>
               <div className="scrollbar-none flex gap-2.5 overflow-x-auto pb-1">
                 {crossSellProducts.map((product) => (
-                  <div key={`cross-${product._id}`} className="w-[7.6rem] shrink-0 rounded-xl bg-white p-2 shadow-sm ring-1 ring-gray-100">
+                  <div key={`cross-${product._id}`} className="w-[7.6rem] shrink-0 rounded-2xl bg-white p-2.5 shadow-[0_6px_18px_rgba(23,36,58,0.06)]">
                     <button type="button" onClick={() => navigate(`/product/${product._id}`)} className="block w-full text-left">
-                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-gray-50">
+                      <span className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-[#fffaf6]">
                         <CartProductImage product={product} />
                       </span>
                       <span className="mt-1.5 line-clamp-1 text-[11px] font-semibold text-gray-900">{product.name}</span>
@@ -143,7 +146,7 @@ const Cart = () => {
                     <button
                       type="button"
                       onClick={() => void addToCart(product._id)}
-                      className="mt-1.5 w-full rounded-full bg-orange-50 py-1.5 text-[10.5px] font-bold text-orange-700 transition hover:bg-orange-100"
+                      className="mt-1.5 w-full rounded-full bg-[#fff0e5] py-1.5 text-[10.5px] font-bold text-[#e85c08] transition hover:bg-[#ffe5d2]"
                     >
                       Add
                     </button>

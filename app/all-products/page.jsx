@@ -963,7 +963,7 @@ function AllProductsInner() {
 
   return (
     <>
-      <Navbar hideMobileHeader mobilePageTitle="All Products" mobilePageHeaderVariant="store" />
+      <Navbar hideMobileHeader mobilePageTitle="All Products" mobilePageHeaderVariant="compact" />
       <div className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.12),transparent_34%),#fffdfb] pb-28 md:bg-[#f8fafc] md:pb-24">
         <div className="mx-auto max-w-7xl px-3 py-4 sm:px-4 md:px-6 md:py-5 lg:px-8">
           <div className="mb-3 hidden items-center gap-1.5 text-[11px] text-gray-500 md:flex">
@@ -1010,7 +1010,7 @@ function AllProductsInner() {
             <button
               type="button"
               onClick={() => { setSelectedCategory("All"); setSelectedSubcategory(""); }}
-              className={`flex items-center gap-2 rounded-full border px-4 py-3 text-[13px] font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.08)] transition ${
+              className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.08)] transition ${
                 selectedCategory === "All" ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white" : "border-white bg-white/90 text-[#18233d] hover:border-orange-300"
               }`}
             >
@@ -1024,7 +1024,7 @@ function AllProductsInner() {
                   key={category}
                   type="button"
                   onClick={() => { setSelectedCategory(category); setSelectedSubcategory(""); }}
-                  className={`flex items-center gap-2 rounded-full border px-4 py-3 text-[13px] font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.07)] transition ${
+                  className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold shadow-[0_4px_12px_rgba(15,23,42,0.07)] transition ${
                     selectedCategory === category ? "border-[#ff6a00] bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white" : "border-white bg-white/90 text-[#18233d] hover:border-orange-300"
                   }`}
                 >
@@ -1036,18 +1036,18 @@ function AllProductsInner() {
           </div>
         </section>
 
-        <section className="mb-6 overflow-hidden rounded-[1.45rem] border border-white bg-white/90 shadow-[0_10px_28px_rgba(22,35,59,0.08)] ring-1 ring-slate-100" aria-label="Location browsing">
-          <div className="flex flex-wrap items-center gap-3 border-b border-slate-100/80 px-4 py-4 sm:px-4">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fff0e4] text-[#17233e]"><LocationPin className="h-6 w-6" /></span>
-            <div className="mr-auto"><p className="text-[16px] font-bold text-[#17233e]">Shop your area</p><p className="text-[13px] text-[#7b8497]">Use GPS once, or browse any city.</p></div>
+        <section className="mb-5 overflow-hidden rounded-2xl border border-white bg-white/90 shadow-[0_8px_22px_rgba(22,35,59,0.07)] ring-1 ring-slate-100" aria-label="Location browsing">
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100/80 px-3 py-3 sm:px-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0e4] text-[#17233e]"><LocationPin className="h-5 w-5" /></span>
+            <div className="mr-auto"><p className="text-sm font-bold text-[#17233e]">Shop your area</p><p className="text-xs text-[#7b8497]">Use GPS once, or browse any city.</p></div>
             {locationMode === 'gps' ? <span className="hidden max-w-[13rem] items-center gap-1 truncate rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700 sm:inline-flex"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" /><span className="truncate">{gpsAreaLabel ? `Near ${gpsAreaLabel}` : 'Location on'}</span></span> : null}
           </div>
           <div className="grid grid-cols-2 gap-2 px-3 py-3 sm:flex sm:flex-wrap sm:px-4 sm:py-3">
-          <button type="button" onClick={activateNearMe} disabled={requestingLocation} className={`inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full px-3 text-[13px] font-bold transition focus:outline-none focus:ring-2 focus:ring-orange-300 disabled:cursor-wait ${locationMode === 'gps' ? 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_7px_18px_rgba(244,90,0,0.2)]' : 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_7px_18px_rgba(244,90,0,0.2)]'}`}>
+          <button type="button" onClick={activateNearMe} disabled={requestingLocation} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-orange-300 disabled:cursor-wait ${locationMode === 'gps' ? 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_7px_18px_rgba(244,90,0,0.2)]' : 'bg-gradient-to-r from-[#ff7a1a] to-[#f45a00] text-white shadow-[0_7px_18px_rgba(244,90,0,0.2)]'}`}>
             {requestingLocation ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <LocationPin className="h-4 w-4" />}
             {requestingLocation ? 'Finding you…' : locationMode === 'gps' ? 'Using your location' : 'Near me'}
           </button>
-          <button type="button" onClick={() => { setLocationMode('manual'); setBuyerCoordinates(null); setGpsAreaLabel(''); setLocationMessage(''); }} className={`inline-flex min-h-[3.75rem] items-center justify-center gap-2 rounded-full px-3 text-[13px] font-bold transition focus:outline-none focus:ring-2 focus:ring-orange-200 ${locationMode === 'manual' ? 'border border-orange-200 bg-[#fff0e4] text-[#17233e]' : 'border border-orange-100 bg-[#fff0e4] text-[#17233e] hover:border-orange-200'}`}>
+          <button type="button" onClick={() => { setLocationMode('manual'); setBuyerCoordinates(null); setGpsAreaLabel(''); setLocationMessage(''); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-orange-200 ${locationMode === 'manual' ? 'border border-orange-200 bg-[#fff0e4] text-[#17233e]' : 'border border-orange-100 bg-[#fff0e4] text-[#17233e] hover:border-orange-200'}`}>
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg> Browse an area
           </button>
           {locationMode === 'gps' ? (
@@ -1303,7 +1303,7 @@ function AllProductsInner() {
             ) : (
               <div className="grid grid-cols-2 gap-3 pb-4 sm:gap-2 min-[480px]:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                 {visibleProducts.map((product, index) => (
-                  <ProductCard key={product._id || index} product={product} listingStyle />
+                  <ProductCard key={product._id || index} product={product} listingStyle circleAddButton />
                 ))}
               </div>
             )}

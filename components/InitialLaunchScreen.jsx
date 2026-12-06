@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { assets } from "@/assets/assets";
 
-// This treatment is intentionally restricted to phone-sized installed PWAs.
-// Browser visits and desktop layouts never mount it, and it always removes
-// itself automatically so it cannot interrupt routing or authentication.
+// A short, lightweight welcome for installed mobile Wilwa. The CSS artwork
+// avoids downloading a full-screen bitmap before shoppers can start browsing.
 export default function InitialLaunchScreen() {
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -13,13 +13,11 @@ export default function InitialLaunchScreen() {
   useEffect(() => {
     const isInstalledPwa = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
     const isPhoneViewport = window.matchMedia?.("(max-width: 767px)").matches;
-
     if (!isInstalledPwa || !isPhoneViewport) return undefined;
 
     setVisible(true);
-    const leaveTimer = window.setTimeout(() => setLeaving(true), 550);
-    const removeTimer = window.setTimeout(() => setVisible(false), 800);
-
+    const leaveTimer = window.setTimeout(() => setLeaving(true), 500);
+    const removeTimer = window.setTimeout(() => setVisible(false), 720);
     return () => {
       window.clearTimeout(leaveTimer);
       window.clearTimeout(removeTimer);
@@ -29,21 +27,17 @@ export default function InitialLaunchScreen() {
   if (!visible) return null;
 
   return (
-    <div
-      className={`initial-launch-screen ${leaving ? "is-leaving" : ""}`}
-      role="status"
-      aria-label="Loading Wilwa"
-    >
-      <Image
-        src="/images/wilwa-launch-screen.png?v=2"
-        alt=""
-        width={1024}
-        height={1536}
-        priority
-        unoptimized
-        sizes="100vw"
-        className="initial-launch-artwork"
-      />
+    <div className={`initial-launch-screen ${leaving ? "is-leaving" : ""}`} role="status" aria-label="Loading Wilwa">
+      <div className="launch-glow launch-glow-one" aria-hidden="true" />
+      <div className="launch-glow launch-glow-two" aria-hidden="true" />
+      <div className="launch-content">
+        <div className="launch-logo-wrap">
+          <Image src={assets.logo} alt="Wilwa" width={210} height={56} priority sizes="210px" className="launch-logo" />
+        </div>
+        <p className="launch-tagline">Your marketplace, made easy.</p>
+        <div className="launch-progress" aria-hidden="true"><span /></div>
+      </div>
+      <span className="launch-footer">SHOP LOCAL. LIVE BETTER.</span>
     </div>
   );
 }

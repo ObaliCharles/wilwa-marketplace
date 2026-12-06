@@ -9,7 +9,7 @@ export const metadata = {
 
 const ShoppingHelp = () => (
   <>
-    <Navbar hideMobileHeader mobilePageTitle="Shopping Help" showMobilePageSearch={false} />
+    <Navbar hideMobileHeader mobilePageTitle="Shopping Help" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
     <ShoppingHelpPage />
     <Footer />
   </>
