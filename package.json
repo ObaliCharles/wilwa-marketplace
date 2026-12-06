@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "NODE_OPTIONS=--dns-result-order=ipv4first next dev",
-    "dev:turbo": "NODE_OPTIONS=--dns-result-order=ipv4first next dev --turbopack",
+    "dev": "NEXT_DIST_DIR=.next-dev NODE_OPTIONS=--dns-result-order=ipv4first next dev",
+    "dev:turbo": "NEXT_DIST_DIR=.next-dev NODE_OPTIONS=--dns-result-order=ipv4first next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

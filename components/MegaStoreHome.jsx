@@ -807,7 +807,7 @@ const MobileHome = ({
         <PromoPlaceholder navigate={navigate} className="aspect-[2.9/1] w-full rounded-[1.35rem] shadow-sm" />
       )}
 
-      <section className="-mx-3 mt-3 overflow-x-auto bg-white px-3 pt-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Shop by category">
+      <section className="-mx-3 mt-1 overflow-x-auto bg-white px-3 pt-2 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Shop by category">
         <div className="flex gap-2.5 pb-1">
           {categoryTiles.map((category) => (
             <MobileRoundCategory key={category.value} label={category.label} category={category.value} icon={category.icon} imageUrl={category.imageUrl} navigate={navigate} />

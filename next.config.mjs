@@ -69,6 +69,9 @@ const privatePageSources = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    // Set this to the immutable release ID in production so clients cannot
+    // submit action references from a previous deployment.
+    deploymentId: process.env.NEXT_DEPLOYMENT_ID || undefined,
     // Lets CI/checks build into an isolated dir so a running `next dev`
     // (which owns .next) is never corrupted by a parallel build.
     distDir: process.env.NEXT_DIST_DIR || '.next',
@@ -98,6 +101,7 @@ const nextConfig = {
     },
     experimental: {
         optimizePackageImports: ['react-hot-toast'],
+        webpackBuildWorker: false,
     },
     compiler: {
         removeConsole: process.env.NODE_ENV === 'production',

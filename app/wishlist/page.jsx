@@ -19,17 +19,22 @@ const WishlistPage = () => {
   return (
     <>
       <Navbar hideMobileHeader mobilePageTitle="Wishlist" showMobilePageSearch={false} mobilePageHeaderVariant="compact" />
-      <main className="mx-auto min-h-screen max-w-7xl bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.1),transparent_32%),#fffdfb] px-3 py-4 pb-24 sm:px-6 md:rounded-t-[1.5rem] md:bg-[#fffaf6] md:py-6 lg:px-8">
-        <header className="mb-4 flex items-end justify-between gap-3">
-          <div>
-          <h1 className="text-lg font-bold tracking-tight text-[#17243a]">Wishlist</h1>
-          <p className="text-xs text-[#7b8497]">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.1),transparent_32%),#fffaf6] px-3 py-4 pb-24 sm:px-6 md:py-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+        <header className="mb-5 flex items-center justify-between gap-3 rounded-[1.5rem] bg-gradient-to-r from-[#fff0e5] via-[#fff7f0] to-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.055)] sm:p-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#ef5b22] shadow-[0_4px_14px_rgba(23,36,58,0.07)]"><MarketplaceIcon type="heart" className="h-5 w-5" /></span>
+            <div className="min-w-0">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#e85c08]">Your collection</p>
+          <h1 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#17243a]">Wishlist</h1>
+          <p className="mt-0.5 text-xs text-[#7b8497]">
             {likedProducts.length
               ? `${likedProducts.length} saved item${likedProducts.length === 1 ? "" : "s"}`
               : "Items you like are saved here"}
           </p>
           </div>
-          {likedProducts.length ? <span className="flex h-9 min-w-9 items-center justify-center rounded-full bg-[#fff0e5] px-3 text-xs font-bold text-[#e85c08]">{likedProducts.length}</span> : null}
+          </div>
+          {likedProducts.length ? <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-white px-3 text-xs font-extrabold text-[#e85c08] shadow-sm">{likedProducts.length}</span> : null}
         </header>
 
         {isHydrating ? (
@@ -67,6 +72,7 @@ const WishlistPage = () => {
             ))}
           </div>
         )}
+        </div>
       </main>
       <Footer />
     </>

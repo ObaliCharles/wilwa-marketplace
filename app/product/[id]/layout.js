@@ -1,13 +1,15 @@
 import { getStorefrontProductById } from "@/lib/getStorefrontProducts";
 import { getSiteUrl } from "@/lib/siteUrl";
+import { cache } from "react";
 
 const siteUrl = getSiteUrl();
+const getProduct = cache((id) => getStorefrontProductById(id).catch(() => null));
 
 const escapeJsonForHtml = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 export async function generateMetadata({ params }) {
     const { id } = await params;
-    const product = await getStorefrontProductById(id).catch(() => null);
+    const product = await getProduct(id);
 
     if (!product) {
         return {
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductLayout({ children, params }) {
     const { id } = await params;
-    const product = await getStorefrontProductById(id).catch(() => null);
+    const product = await getProduct(id);
 
     if (!product) {
         return children;

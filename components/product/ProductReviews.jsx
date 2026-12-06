@@ -67,7 +67,7 @@ const toneFor = (seed = "") => {
 };
 
 const ReviewCard = ({ review }) => (
-  <article className="min-w-0 rounded-xl bg-gray-50/70 p-3.5 ring-1 ring-gray-100">
+  <article className="min-w-0 rounded-2xl bg-[#fffaf6] p-3.5">
     <div className="flex min-w-0 items-start gap-2.5">
       <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${toneFor(review.userId || review.userName)}`}>
         {initialsFor(review.userName)}
@@ -143,7 +143,7 @@ const ReviewForm = ({ productId, existing, onDone, onCancel }) => {
   const shown = hovered || rating;
 
   return (
-    <form onSubmit={submit} className="rounded-xl bg-white p-3.5 ring-1 ring-gray-200">
+    <form onSubmit={submit} className="rounded-2xl bg-white p-4 shadow-[0_7px_22px_rgba(23,36,58,0.055)]">
       <p className="text-[12.5px] font-bold text-gray-950">
         {existing ? "Update your review" : "Write a review"}
       </p>
@@ -258,7 +258,7 @@ const ProductReviews = ({ product, onReviewsChanged }) => {
     <section id="reviews" className="mt-6 scroll-mt-24">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-4">
         {/* Summary ----------------------------------------------------- */}
-        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
+        <div className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
           <h2 className="text-[15px] font-bold text-gray-950">Customer Reviews</h2>
 
           {total === 0 ? (
@@ -350,7 +350,7 @@ const ProductReviews = ({ product, onReviewsChanged }) => {
             </div>
           ) : null}
 
-          <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
+          <div className="rounded-2xl bg-white p-4 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[15px] font-bold text-gray-950">
                 What Customers Are Saying

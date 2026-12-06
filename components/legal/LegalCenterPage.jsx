@@ -624,7 +624,7 @@ const LegalCenterPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-[#fffaf6] text-slate-900">
       <div className="border-b border-slate-200" style={titleBarStyle}>
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 md:px-10 lg:px-16">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-orange-600 sm:text-xs sm:tracking-[0.28em]">
@@ -655,8 +655,8 @@ const LegalCenterPage = () => {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 lg:px-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 md:px-10 lg:px-16">
+        <div className="grid grid-cols-1 gap-0 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
           <aside className="hidden border-b border-slate-200 py-6 lg:sticky lg:top-[calc(var(--app-header-h,64px)+3.25rem)] lg:block lg:h-[calc(100dvh-var(--app-header-h,64px)-3.25rem)] lg:overflow-auto lg:border-b-0 lg:border-r lg:pr-8">
             <div className="space-y-1">
               {currentTab.sections.map((section) => (
@@ -672,7 +672,7 @@ const LegalCenterPage = () => {
             </div>
           </aside>
 
-          <main className="min-w-0 py-6 sm:py-8 lg:py-12">
+          <main className="min-w-0 rounded-b-[1.5rem] bg-white px-3 py-5 sm:px-6 sm:py-8 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-10">
             <div className="mb-6 flex gap-2 overflow-x-auto pb-1 lg:hidden">
               {currentTab.sections.map((section) => (
                 <a

@@ -14,6 +14,7 @@ import { categoryMatchesSelection, getCategoryMeta } from "@/lib/marketplaceCate
 import { getProductActivitySnapshot } from "@/lib/liveCommerce";
 import { getProductRatingSnapshot } from "@/lib/productRating";
 import { getProductStockSnapshot } from "@/lib/productStock";
+import Skeleton from "@/components/Skeleton";
 
 const priceRanges = [
   { label: "All prices", min: 0, max: Infinity },
@@ -127,11 +128,9 @@ const StoreProductCard = ({ product, layout = "grid" }) => {
   const ratingSnapshot = getProductRatingSnapshot(product);
   const stockSnapshot = getProductStockSnapshot(product);
   const activity = getProductActivitySnapshot(product);
-  const discountPercent = activity.hasDiscount
-    ? activity.priceDropPercent
-    : (product.price && product.price > product.offerPrice
-      ? Math.round(((product.price - product.offerPrice) / product.price) * 100)
-      : null);
+  const discountPercent = product.price > product.offerPrice && Number(product.price) > 0
+    ? Math.round(((Number(product.price) - Number(product.offerPrice)) / Number(product.price)) * 100)
+    : activity.hasDiscount ? activity.priceDropPercent : null;
 
   useEffect(() => {
     setLiked(Boolean(product.likedByCurrentUser));
@@ -180,15 +179,15 @@ const StoreProductCard = ({ product, layout = "grid" }) => {
       onClick={() => navigate(productHref)}
       onMouseEnter={() => prefetchRoute(productHref)}
       onFocus={() => prefetchRoute(productHref)}
-      className={`group min-w-0 cursor-pointer overflow-hidden rounded-[0.9rem] border border-gray-200 bg-white transition hover:border-orange-300 hover:shadow-[0_12px_26px_rgba(15,23,42,0.08)] ${
-        layout === "list" ? "flex items-center gap-2.5 p-2" : "flex h-full flex-col p-2"
+      className={`group min-w-0 cursor-pointer overflow-hidden rounded-2xl bg-white shadow-[0_7px_22px_rgba(23,36,58,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(23,36,58,0.1)] ${
+        layout === "list" ? "flex items-center gap-2.5 p-2.5" : "flex h-full flex-col p-2.5"
       }`}
     >
-      <div className={`relative flex items-center justify-center overflow-hidden rounded-[0.8rem] bg-white ${layout === "list" ? "h-20 w-20 shrink-0" : "aspect-[1.04/1]"}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden rounded-xl bg-white ${layout === "list" ? "h-20 w-20 shrink-0" : "aspect-square"}`}>
         <Image
           src={getImage(product)}
           alt={product.name}
-          className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
+          className="h-full w-full object-contain p-1.5 transition duration-300 group-hover:scale-[1.03]"
           width={340}
           height={300}
           sizes="(max-width: 639px) 44vw, (max-width: 1023px) 30vw, (max-width: 1535px) 22vw, 18vw"
@@ -197,15 +196,15 @@ const StoreProductCard = ({ product, layout = "grid" }) => {
           blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R+IRjWjBqO6O2mhP//Z"
         />
         {discountPercent ? (
-          <span className="absolute left-0 top-0 rounded-br-md rounded-tl-md bg-orange-600 px-2 py-0.5 text-[10px] font-bold text-white">
+          <span className="absolute left-1.5 top-1.5 rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] px-2 py-1 text-[10px] font-extrabold text-white shadow-sm">
             -{discountPercent}%
           </span>
         ) : null}
         <button
           type="button"
           onClick={handleLikeClick}
-          className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full border transition ${
-            liked ? "border-red-100 bg-red-50 text-red-600" : "border-gray-200 bg-white hover:border-orange-200"
+          className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 shadow-[0_3px_10px_rgba(23,36,58,0.1)] transition ${
+            liked ? "text-red-600" : "text-[#536074] hover:bg-[#fff0e5] hover:text-[#e85c08]"
           } ${liking ? "opacity-60" : ""}`}
           aria-label={liked ? "Unlike product" : "Like product"}
         >
@@ -233,7 +232,7 @@ const StoreProductCard = ({ product, layout = "grid" }) => {
 
       <div className={`flex items-end justify-between gap-2.5 ${layout === "list" ? "mt-0 min-w-[6.8rem]" : "mt-2.5"}`}>
         <div className="min-w-0">
-          <p className="text-[13px] font-bold text-orange-600">{formatCurrency(product.offerPrice)}</p>
+          <p className="text-[14px] font-black text-[#f36a0a]">{formatCurrency(product.offerPrice || product.price)}</p>
           {product.price > product.offerPrice ? (
             <p className="text-[9.5px] text-gray-400 line-through">{formatCurrency(product.price)}</p>
           ) : null}
@@ -242,25 +241,16 @@ const StoreProductCard = ({ product, layout = "grid" }) => {
           type="button"
           onClick={handleAddToCart}
           disabled={isAdding || stockSnapshot.status === "out"}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition ${
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(243,106,10,0.24)] transition-transform hover:scale-105 active:scale-90 ${
             stockSnapshot.status === "out"
-              ? "cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400"
+              ? "cursor-not-allowed bg-gray-300 text-white"
               : cartPulse
-                ? "border-orange-300 bg-orange-50 text-orange-700 ring-2 ring-orange-200"
-                : "border-orange-300 bg-white text-orange-600 hover:bg-orange-50"
-          } ${cartPulse ? "animate-pulse" : ""}`}
+                ? "bg-emerald-500"
+                : "bg-gradient-to-br from-[#ff7a1a] to-[#f36a0a]"
+          }`}
           aria-label="Add to cart"
         >
-          {cartPulse ? (
-            <svg className="h-4.5 w-4.5" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12.5 9.5 17 19 7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
-            </svg>
-          ) : (
-            <svg className="h-5 w-5" aria-hidden="true" viewBox="0 0 24 24" fill="none">
-              <path d="M3 4h2.4l2 10.1a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 1.9-1.5L20 8H6.2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
-              <path d="M10 20h.01M17 20h.01" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4" />
-            </svg>
-          )}
+          {cartPulse ? <svg className="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" /></svg> : <svg className={`h-4 w-4 ${isAdding ? "animate-plus-roll" : ""}`} aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeLinecap="round" strokeWidth="2.2" /></svg>}
         </button>
       </div>
     </article>
@@ -272,7 +262,7 @@ const StoreSidebar = ({
   children,
   onClear,
 }) => (
-  <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm">
+  <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
     <div className="mb-3.5 flex items-center justify-between gap-3">
       <p className="text-[12.5px] font-semibold text-gray-950">{title}</p>
       {onClear ? (
@@ -614,7 +604,7 @@ const StorePage = () => {
     const countdown = hasDeadline ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : (activity?.flashDealCountdownLabel || "24h 00m");
 
     return (
-      <div className={`rounded-[0.9rem] border p-3 shadow-sm ${isExpired ? "border-gray-200 bg-gray-50" : "border-red-200 bg-gradient-to-br from-red-50 to-orange-50"}`}>
+      <div className={`rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(23,36,58,0.06)] ${isExpired ? "bg-[#f5f6f8]" : "bg-gradient-to-br from-[#fff0e5] via-[#fff8f2] to-white"}`}>
         <div className="mb-2.5 flex items-center justify-between">
           <div>
             <p className="text-[12.5px] font-semibold text-gray-950">Deals of the Day</p>
@@ -638,9 +628,9 @@ const StorePage = () => {
           <button
             type="button"
             onClick={() => navigate(`/product/${selectedDealProduct._id}`)}
-            className="group w-full overflow-hidden rounded-[0.9rem] border border-gray-200 bg-white text-left transition hover:border-orange-300"
+            className="group w-full overflow-hidden rounded-2xl bg-white text-left shadow-[0_5px_18px_rgba(23,36,58,0.06)] transition hover:shadow-[0_9px_24px_rgba(23,36,58,0.1)]"
           >
-            <div className="relative aspect-[1.05/1] bg-gray-50">
+            <div className="relative aspect-square bg-white">
               <Image
                 src={dealImage}
                 alt={selectedDealProduct.name}
@@ -654,7 +644,7 @@ const StorePage = () => {
                 </span>
               ) : null}
             </div>
-            <div className="p-2.5">
+            <div className="p-3">
               <p className="line-clamp-2 text-[12.5px] font-semibold text-gray-950">{selectedDealProduct.name}</p>
               <p className="mt-1 text-[13px] font-bold text-orange-600">{formatCurrency(selectedDealProduct.offerPrice)}</p>
               {selectedDealProduct.price > selectedDealProduct.offerPrice ? (
@@ -680,7 +670,7 @@ const StorePage = () => {
   };
 
   const TopCategoriesRail = () => (
-    <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm">
+    <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[12.5px] font-semibold text-gray-950">Top Categories</p>
         <button type="button" onClick={() => setSelectedTab("categories")} className="text-[11px] font-semibold text-orange-600">
@@ -699,7 +689,7 @@ const StorePage = () => {
             className="flex w-full items-center justify-between rounded-lg px-2.5 py-1 text-left text-[11.5px] transition hover:bg-gray-50"
           >
             <span className="flex min-w-0 items-center gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#fff0e5] text-[#e85c08]">
                 <span className="text-[10px]">⌂</span>
               </span>
               <span className="min-w-0 truncate text-gray-700">{getCategoryMeta(category.value).label}</span>
@@ -712,7 +702,7 @@ const StorePage = () => {
   );
 
   const WhyShopCard = () => (
-    <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm">
+    <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
       <p className="text-[12.5px] font-semibold text-gray-950">Why shop from this store?</p>
       <div className="mt-3 space-y-2 text-[11.5px] text-gray-600">
         <div className="flex items-center gap-3">
@@ -739,7 +729,7 @@ const StorePage = () => {
   );
 
   const StoreAboutCard = () => (
-    <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3.5 shadow-sm">
+    <div className="rounded-2xl bg-white p-3.5 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
       <div className="flex items-center gap-2.5">
         <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-2xl bg-gray-100 text-sm font-semibold text-gray-700">
           {seller?.avatarUrl ? (
@@ -772,9 +762,14 @@ const StorePage = () => {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-white px-4 py-4 sm:px-6 md:px-10 lg:px-12">
+        <main className="min-h-screen bg-[#fffaf6] px-3 py-4 pb-24 sm:px-6 md:px-8 lg:px-10" aria-busy="true" aria-label="Loading store">
           <div className="mx-auto max-w-7xl">
-            <div className="h-64 animate-pulse rounded-[1.5rem] bg-gray-100" />
+            <div className="overflow-hidden rounded-[1.5rem] bg-white p-2.5 shadow-[0_10px_30px_rgba(23,36,58,0.07)]">
+              <Skeleton className="h-40 rounded-[1.15rem] bg-[#fff0e5] sm:h-52" />
+              <div className="mt-2 flex gap-2 rounded-2xl bg-[#fffaf6] p-2">{[0, 1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-8 w-16 rounded-full" />)}</div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-16 rounded-2xl bg-white" />)}</div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{[0, 1, 2, 3, 4, 5, 6, 7].map((item) => <div key={item} className="rounded-2xl bg-white p-2.5 shadow-[0_7px_22px_rgba(23,36,58,0.055)]"><Skeleton className="aspect-square rounded-xl bg-[#faf8f6]" /><Skeleton className="mt-3 h-3.5 w-4/5 rounded-full" /><Skeleton className="mt-2 h-3 w-2/5 rounded-full" /></div>)}</div>
           </div>
         </main>
         <Footer />
@@ -786,8 +781,8 @@ const StorePage = () => {
     return (
       <>
         <Navbar />
-        <main className="min-h-screen bg-white px-4 py-4 sm:px-6 md:px-10 lg:px-12">
-          <div className="mx-auto max-w-7xl rounded-[1.5rem] border border-gray-200 bg-gray-50 px-6 py-14 text-center">
+        <main className="min-h-screen bg-[#fffaf6] px-3 py-4 sm:px-6 md:px-8 lg:px-10">
+          <div className="mx-auto max-w-7xl rounded-[1.5rem] bg-white px-6 py-14 text-center shadow-[0_10px_30px_rgba(23,36,58,0.06)]">
             <h1 className="text-2xl font-bold text-gray-950">Store not found</h1>
             <p className="mt-2 text-sm text-gray-500">This seller has no active public products right now.</p>
           </div>
@@ -800,7 +795,7 @@ const StorePage = () => {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-white px-4 py-3 pb-16 sm:px-6 md:px-8 lg:px-10">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_100%_0%,rgba(255,122,26,0.07),transparent_30%),#fffaf6] px-3 py-3 pb-24 sm:px-6 md:px-8 lg:px-10">
         <div className="mx-auto max-w-[1480px]">
           <div className="mb-2 text-[10.5px] text-gray-500">
             <span>Home <span className="mx-2 text-gray-400">&gt;</span> Stores <span className="mx-2 text-gray-400">&gt;</span> <span className="font-semibold text-gray-950">{seller?.name || "Store"}</span> <span className="mx-2 text-gray-400">&gt;</span> Products</span>
@@ -816,7 +811,7 @@ const StorePage = () => {
             </aside>
 
             <section className="min-w-0">
-              <section className="overflow-hidden rounded-[1.15rem] border border-gray-200 bg-white shadow-sm">
+              <section className="overflow-hidden rounded-[1.5rem] bg-white shadow-[0_10px_30px_rgba(23,36,58,0.07)]">
                 <div className="relative min-h-[220px] overflow-hidden bg-[#101923] px-4 py-4 text-white sm:px-5 lg:px-6">
                   <div className="absolute inset-0 opacity-60">
                     <Image
@@ -870,7 +865,7 @@ const StorePage = () => {
                       <button
                         type="button"
                         onClick={() => navigate(`/inbox?tab=chats&peer=${encodeURIComponent(String(sellerId))}`)}
-                        className="rounded-md border border-white/25 bg-black/20 px-3 py-1 text-[11.5px] font-semibold text-white backdrop-blur hover:bg-white/10"
+                        className="rounded-full bg-white/15 px-3.5 py-2 text-[11.5px] font-bold text-white backdrop-blur transition hover:bg-white/25"
                       >
                         Chat
                       </button>
@@ -878,7 +873,7 @@ const StorePage = () => {
                         type="button"
                         onClick={() => void toggleStoreFollow()}
                         disabled={followLoading}
-                        className="rounded-md bg-orange-600 px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-70"
+                        className="rounded-full bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] px-4 py-2 text-[11.5px] font-bold text-white shadow-[0_4px_12px_rgba(243,106,10,0.24)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         {followLoading ? "Saving..." : (following ? "Following" : "Follow")}
                       </button>
@@ -886,14 +881,14 @@ const StorePage = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-gray-200 bg-white px-4 py-2 sm:px-5">
+                <div className="flex flex-wrap items-center gap-1.5 bg-[#fffaf6] px-4 py-2 sm:px-5">
                   {storeTabs.map((tab) => (
                     <button
                       key={tab.key}
                       type="button"
                       onClick={() => setSelectedTab(tab.key)}
                       className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition ${
-                        selectedTab === tab.key ? "bg-orange-50 text-orange-600" : "text-gray-700 hover:bg-gray-50"
+                      selectedTab === tab.key ? "bg-white text-[#e85c08] shadow-sm" : "text-gray-700 hover:bg-white/70"
                       }`}
                     >
                       {tab.label}
@@ -903,7 +898,7 @@ const StorePage = () => {
               </section>
 
               <div className="mt-3.5 flex items-center gap-2 lg:hidden">
-                <div className="flex flex-1 items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3 py-2 shadow-sm">
+                <div className="flex flex-1 items-center gap-2 rounded-full bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.06)]">
                   <span className="text-gray-500">⌕</span>
                   <input
                     value={searchQuery}
@@ -915,14 +910,14 @@ const StorePage = () => {
                 <button
                   type="button"
                   onClick={() => setShowMobileFilters(true)}
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gray-200 bg-white text-gray-700 shadow-sm"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0e5] text-[#df5608] shadow-[0_4px_12px_rgba(243,106,10,0.12)]"
                 >
                   ⌄
                 </button>
               </div>
 
               <div className="mt-3.5 hidden items-center gap-2.5 lg:flex">
-                <div className="flex flex-1 items-center gap-2.5 rounded-2xl border border-gray-200 bg-white px-3 py-2 shadow-sm">
+                <div className="flex flex-1 items-center gap-2.5 rounded-full bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.06)]">
                   <span className="text-gray-500">⌕</span>
                   <input
                     value={searchQuery}
@@ -934,7 +929,7 @@ const StorePage = () => {
                 <select
                   value={sortBy}
                   onChange={(event) => setSortBy(event.target.value)}
-                  className="rounded-2xl border border-gray-200 bg-white px-3 py-2 text-[11.5px] outline-none"
+                  className="rounded-full bg-white px-3 py-2 text-[11.5px] shadow-[0_5px_16px_rgba(23,36,58,0.06)] outline-none"
                 >
                   <option value="popular">Popular</option>
                   <option value="price_asc">Price: Low to High</option>
@@ -942,7 +937,7 @@ const StorePage = () => {
                   <option value="newest">Newest</option>
                   <option value="rating">Top Rated</option>
                 </select>
-                <div className="flex items-center rounded-2xl border border-gray-200 bg-white p-0.5 shadow-sm">
+                <div className="flex items-center rounded-full bg-white p-0.5 shadow-[0_5px_16px_rgba(23,36,58,0.06)]">
                   {["grid", "list"].map((mode) => (
                     <button
                       key={mode}
@@ -959,24 +954,24 @@ const StorePage = () => {
                 </div>
               </div>
 
-              <div className="mt-3.5 rounded-[0.9rem] border border-gray-200 bg-gray-50 px-2 py-2 sm:px-3">
+              <div className="mt-3.5 rounded-2xl bg-[#fff0e5] px-2 py-2 sm:px-3">
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-[0.75rem] bg-white px-2 py-2 shadow-sm">
+                  <div className="rounded-xl bg-white/90 px-2 py-2 shadow-sm">
                     <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-gray-400">Products</p>
                     <p className="mt-0.5 text-[0.95rem] font-extrabold leading-none text-gray-950">{formatCount(filteredProducts.length)}</p>
                     <p className="mt-0.5 truncate text-[9px] text-gray-500">Showing now</p>
                   </div>
-                  <div className="rounded-[0.75rem] bg-white px-2 py-2 shadow-sm">
+                  <div className="rounded-xl bg-white/90 px-2 py-2 shadow-sm">
                     <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-gray-400">Rating</p>
                     <p className="mt-0.5 text-[0.95rem] font-extrabold leading-none text-gray-950">{rating ? rating.toFixed(1) : "New"}</p>
                     <p className="mt-0.5 truncate text-[9px] text-gray-500">{formatCount(reviews)} reviews</p>
                   </div>
-                  <div className="rounded-[0.75rem] bg-white px-2 py-2 shadow-sm">
+                  <div className="rounded-xl bg-white/90 px-2 py-2 shadow-sm">
                     <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-gray-400">Categories</p>
                     <p className="mt-0.5 text-[0.95rem] font-extrabold leading-none text-gray-950">{formatCount(categories.length)}</p>
                     <p className="mt-0.5 truncate text-[9px] text-gray-500">Unique categories</p>
                   </div>
-                  <div className="rounded-[0.75rem] bg-white px-2 py-2 shadow-sm">
+                  <div className="rounded-xl bg-white/90 px-2 py-2 shadow-sm">
                     <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-gray-400">Followers</p>
                     <p className="mt-0.5 text-[0.95rem] font-extrabold leading-none text-gray-950">{formatCount(followersCount)}</p>
                     <p className="mt-0.5 truncate text-[9px] text-gray-500">Store followers</p>
@@ -993,8 +988,8 @@ const StorePage = () => {
                       setSelectedCategory(category);
                       setSelectedTab("products");
                     }}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
-                      selectedCategory === category ? "border-orange-600 bg-orange-600 text-white" : "border-gray-200 bg-white text-gray-700 hover:border-orange-300"
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                      selectedCategory === category ? "bg-gradient-to-r from-[#ff7a1a] to-[#f36a0a] text-white shadow-sm" : "bg-white text-gray-700 shadow-[0_3px_10px_rgba(23,36,58,0.05)] hover:bg-[#fff0e5]"
                     }`}
                   >
                     {getCategoryMeta(category).label}
@@ -1005,22 +1000,22 @@ const StorePage = () => {
               {selectedTab === "home" ? (
                 <section className="mt-4 space-y-4">
                   <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-2xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm">
+                    <div className="rounded-2xl bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.05)]">
                       <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-gray-400">Store Overview</p>
                       <p className="mt-0.5 text-[11px] font-semibold text-gray-900">Curated storefront</p>
                       <p className="mt-0.5 text-[10px] text-gray-500">Products, categories, and details.</p>
                     </div>
-                    <div className="rounded-2xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm">
+                    <div className="rounded-2xl bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.05)]">
                       <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-gray-400">Support</p>
                       <p className="mt-0.5 text-[11px] font-semibold text-gray-900">{seller?.supportEmail || seller?.email || "Via Wilwa"}</p>
                       <p className="mt-0.5 text-[10px] text-gray-500">Contact after checkout or inbox.</p>
                     </div>
-                    <div className="rounded-2xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm">
+                    <div className="rounded-2xl bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.05)]">
                       <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-gray-400">Location</p>
                       <p className="mt-0.5 text-[11px] font-semibold text-gray-900">{seller?.location || "Location pending"}</p>
                       <p className="mt-0.5 text-[10px] text-gray-500">Location and delivery details.</p>
                     </div>
-                    <div className="rounded-2xl border border-gray-100 bg-white px-3 py-2.5 shadow-sm">
+                    <div className="rounded-2xl bg-white px-3 py-2.5 shadow-[0_5px_16px_rgba(23,36,58,0.05)]">
                       <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-gray-400">Trust</p>
                       <p className="mt-0.5 text-[11px] font-semibold text-gray-900">{seller?.isVerified ? "Verified" : "Marketplace seller"}</p>
                       <p className="mt-0.5 text-[10px] text-gray-500">Badge and protection notes.</p>
@@ -1055,7 +1050,7 @@ const StorePage = () => {
                           setSelectedCategory(category.value);
                           setSelectedTab("products");
                         }}
-                        className="rounded-[0.9rem] border border-gray-200 bg-white p-3 text-left shadow-sm transition hover:border-orange-300 hover:shadow-md"
+                        className="rounded-2xl bg-white p-3.5 text-left shadow-[0_6px_18px_rgba(23,36,58,0.055)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(23,36,58,0.09)]"
                       >
                         <p className="text-[11.5px] font-semibold text-gray-950">{getCategoryMeta(category.value).label}</p>
                         <p className="mt-1 text-[10px] text-gray-500">{formatCount(category.count)} products</p>
@@ -1066,12 +1061,12 @@ const StorePage = () => {
               ) : selectedTab === "reviews" ? (
                 <section className="mt-4 space-y-4">
                   <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm md:col-span-1">
+                    <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)] md:col-span-1">
                       <p className="text-[11.5px] font-semibold text-gray-950">Store rating</p>
                       <p className="mt-1 text-[1.5rem] font-black text-gray-950">{rating ? rating.toFixed(1) : "New"}</p>
                       <p className="mt-1 text-[11px] text-gray-500">{formatCount(reviews)} reviews</p>
                     </div>
-                    <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm md:col-span-2">
+                    <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)] md:col-span-2">
                       <p className="text-[11.5px] font-semibold text-gray-950">Customer trust</p>
                     <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                         <div className="rounded-[0.75rem] bg-gray-50 px-2 py-2">
@@ -1121,20 +1116,20 @@ const StorePage = () => {
                     </div>
                   </div>
 
-                  <div className="grid gap-2.5 rounded-[0.9rem] border border-gray-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-[0.85rem] border border-gray-100 bg-gray-50 p-3">
+                  <div className="grid gap-2.5 rounded-2xl bg-white p-3 shadow-[0_7px_22px_rgba(23,36,58,0.055)] sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="rounded-xl bg-[#fffaf6] p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400">Original</p>
                       <p className="mt-1 text-[11px] text-gray-500">Genuine products</p>
                     </div>
-                    <div className="rounded-[0.85rem] border border-gray-100 bg-gray-50 p-3">
+                    <div className="rounded-xl bg-[#fffaf6] p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400">Fast Delivery</p>
                       <p className="mt-1 text-[11px] text-gray-500">Get it in 24 - 48hrs</p>
                     </div>
-                    <div className="rounded-[0.85rem] border border-gray-100 bg-gray-50 p-3">
+                    <div className="rounded-xl bg-[#fffaf6] p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400">Easy Returns</p>
                       <p className="mt-1 text-[11px] text-gray-500">Return policy applies</p>
                     </div>
-                    <div className="rounded-[0.85rem] border border-gray-100 bg-gray-50 p-3">
+                    <div className="rounded-xl bg-[#fffaf6] p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-400">Secure Payment</p>
                       <p className="mt-1 text-[11px] text-gray-500">Pay safely</p>
                     </div>
@@ -1154,7 +1149,7 @@ const StorePage = () => {
                 <DealCard />
                 <TopCategoriesRail />
                 <WhyShopCard />
-                <div className="rounded-[0.9rem] border border-gray-200 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl bg-white p-3 shadow-[0_8px_24px_rgba(23,36,58,0.06)]">
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-[12px] font-semibold text-gray-950">Stores list</p>
                     <button type="button" onClick={() => navigate("/all-products")} className="text-[11px] font-semibold text-orange-600">
@@ -1167,7 +1162,7 @@ const StorePage = () => {
                         key={store.id}
                         type="button"
                         onClick={() => navigate(`/store/${store.id}`)}
-                        className="flex w-full items-center gap-2 rounded-lg border border-gray-100 bg-gray-50 px-2.5 py-1.5 text-left transition hover:border-orange-200 hover:bg-orange-50"
+                        className="flex w-full items-center gap-2 rounded-xl bg-[#fffaf6] px-2.5 py-2 text-left transition hover:bg-[#fff0e5]"
                       >
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-xs font-semibold text-gray-700">
                           {store.avatarUrl ? (

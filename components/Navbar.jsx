@@ -1395,7 +1395,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
         </div>
       </header>
 
-      <nav className={`fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[48] bg-transparent p-0 shadow-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:hidden ${isNavHidden || isMobileMenuOpen ? "translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}>
+      <nav className={`fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[48] bg-transparent p-0 shadow-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:hidden ${isMobileMenuOpen ? "translate-y-[calc(100%+1rem)]" : "translate-y-0"}`}>
         <div className="relative mx-auto grid max-w-xl grid-cols-5 rounded-full border border-white bg-white/95 px-2 py-2 text-xs font-semibold text-gray-600 shadow-[0_12px_34px_rgba(15,23,42,0.14)] backdrop-blur-xl">
           {[
             { key: "home", label: "Home", href: "/", icon: <DockIcon type="home" /> },
