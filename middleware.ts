@@ -7,19 +7,34 @@ import authSeller from '@/lib/authSeller';
 const isAdminRoute = createRouteMatcher(['/admin(.*)']);
 const isRiderRoute = createRouteMatcher(['/dashboard/rider(.*)']);
 const isSellerRoute = createRouteMatcher(['/seller(.*)']);
+const isSecondHandPrivateRoute = createRouteMatcher(['/second-hand/post(.*)', '/account/second-hand(.*)']);
 
 export default clerkMiddleware(async (auth, req) => {
     const adminRoute = isAdminRoute(req);
     const riderRoute = isRiderRoute(req);
     const sellerRoute = isSellerRoute(req);
+    const secondHandPrivateRoute = isSecondHandPrivateRoute(req);
 
-    if (!adminRoute && !riderRoute && !sellerRoute) {
+    // API handlers perform their own authorization using getRequestUserId and
+    // admin role checks. Middleware only needs to initialize Clerk for them.
+    if (req.nextUrl.pathname.startsWith('/api/')) {
+        await auth();
+        return;
+    }
+
+    if (!adminRoute && !riderRoute && !sellerRoute && !secondHandPrivateRoute) {
         return;
     }
 
     const authResult = await auth();
     const { userId, sessionClaims } = authResult;
     const role = userId ? ((sessionClaims?.publicMetadata as any)?.role || (sessionClaims?.metadata as any)?.role) : undefined;
+
+    if (secondHandPrivateRoute && !userId) {
+        const signInUrl = new URL('/sign-in', req.url);
+        signInUrl.searchParams.set('redirect_url', `${req.nextUrl.pathname}${req.nextUrl.search}`);
+        return NextResponse.redirect(signInUrl);
+    }
 
     if (!userId) {
         return;
@@ -53,6 +68,8 @@ export const config = {
         '/admin(.*)',
         '/seller(.*)',
         '/dashboard/rider(.*)',
+        '/second-hand/post(.*)',
+        '/account/second-hand(.*)',
         '/api/:path*',
     ],
 };

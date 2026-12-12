@@ -38,10 +38,11 @@ const glyphs = {
   info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z",
   storefront: "M20 4H4v2L2 13v2h2v5h16v-5h2v-2l-2-7V4Zm-2 14H6v-3h12v3Zm-14-5 1.43-5h11.14L18 13H4Z",
   building: "M12 7V3L2 8v13h20V8L12 3v4Zm-4 11H6v-2h2v2Zm0-4H6v-2h2v2Zm4 4h-2v-2h2v2Zm0-4h-2v-2h2v2Zm0-4h-2V8h2v2Zm6 8h-2v-2h2v2Zm0-4h-2v-2h2v2Z",
+  tune: "M3 6h8m4 0h6M3 12h3m4 0h11M3 18h10m4 0h4M11 3v6m-5 0v6m7 0v6",
 };
 
 const aliases = {
-  vision: "vision", values: "heart", heart: "heart", payments: "payment", pay: "payment", delivery: "delivery",
+  vision: "vision", values: "heart", heart: "heart", payments: "payment", pay: "payment", delivery: "delivery", tune: "tune",
   sellers: "store", seller: "store", store: "store", returns: "returns", prices: "tag", support: "support", customers: "people", users: "people", community: "people", creator: "people",
   products: "product", box: "product", clock: "clock", check: "check", arrow: "arrow", chevron: "arrow", mail: "mail", phone: "phone", linkedin: "linkedin", x: "close", quote: "quote", shield: "shield", code: "code", growth: "trend", design: "palette", download: "download", copy: "copy", pin: "pin", grid: "grid", split: "share", warn: "warning", search: "search", address: "pin", track: "delivery", confirm: "check", chat: "support", wishlist: "heart", info: "info", business: "building", whatsapp: "support", other: "pin", home: "store", work: "building", edit: "edit", trash: "delete", plus: "add", empty: "product", pay: "payment", cart: "product", cross: "close", deliveries: "delivery", shopping: "product", account: "people", user: "people", service: "support", company: "building", vendor: "store", categories: "grid", buy: "product", shipping: "delivery", contact: "phone", about: "info", press: "store", affiliates: "share", guides: "product", terms: "shield", profile: "people", saved: "product", alerts: "bell", sell: "store", dashboard: "trend", vendorHelp: "support", joinVendor: "people", fashion: "product", beauty: "palette", health: "shield", phones: "phone", computers: "product", allCategories: "grid", secure: "shield", fastDelivery: "delivery", quality: "star", payment: "payment", orders: "orders", return: "returns", returnIcon: "returns",
 };

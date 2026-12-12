@@ -69,6 +69,9 @@ const privatePageSources = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    env: {
+        NEXT_PUBLIC_SECOND_HAND_ENABLED: process.env.SECOND_HAND_ENABLED === 'true' ? 'true' : 'false',
+    },
     // Set this to the immutable release ID in production so clients cannot
     // submit action references from a previous deployment.
     deploymentId: process.env.NEXT_DEPLOYMENT_ID || undefined,

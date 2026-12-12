@@ -728,6 +728,8 @@ const MobileHome = ({
   prefetchRoute,
   formatCurrency,
   toggleProductLike,
+  user,
+  secondHandEnabled = false,
 }) => {
   const activeDealIndex = activePromo?._activeDealIndex || 0;
   // No fallback to an arbitrary product. Deal of the Day only shows when a
@@ -818,6 +820,8 @@ const MobileHome = ({
           </button>
         </div>
       </section>
+
+      {secondHandEnabled ? <SecondHandHomeSections navigate={navigate} user={user} placement="finds" /> : null}
 
       {dealProducts.length ? (
         <section className="-mx-3 mt-0 bg-white px-3 pt-1 pb-2">
@@ -942,6 +946,7 @@ const MobileHome = ({
               </>
             )}
           </div>
+          {secondHandEnabled ? <SecondHandHomeSections navigate={navigate} user={user} placement="sell" /> : null}
         </section>
       ) : null}
 
@@ -1011,6 +1016,51 @@ const MobileHome = ({
       <BannerSlideshow banners={slideshowBanners} navigate={navigate} className="mt-6" />
     </main>
   );
+};
+
+const SecondHandHomeSections = ({ navigate, user, placement = "finds" }) => {
+  const [recent, setRecent] = useState([]);
+  useEffect(() => {
+    if (placement === "sell") return undefined;
+    let alive = true;
+    fetch("/api/second-hand?limit=6&sort=newest").then((response) => response.json()).then((result) => {
+      if (alive && result.success) setRecent(result.listings || []);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (placement === "sell") return <section className="relative mt-3 flex min-h-[9.875rem] items-center justify-between gap-3 overflow-hidden rounded-[1.5rem] bg-gradient-to-r from-[#ffd2b7] via-[#fff0e8] to-[#ffe1d3] px-4 py-4 shadow-[0_7px_20px_rgba(206,99,27,0.08)] sm:mt-4 sm:min-h-[9rem] sm:px-7">
+      <span className="hidden shrink-0 text-5xl drop-shadow sm:block" aria-hidden="true">🎁</span>
+      <div className="relative z-10 min-w-0 flex-1 sm:flex-none"><h2 className="max-w-[22rem] text-lg font-black leading-tight tracking-tight text-[#17233e] sm:text-2xl">Have something<br className="hidden sm:block" /> you&apos;re no longer using?</h2><p className="mt-1 text-xs font-medium text-[#39445a] sm:text-sm">Sell it on Wilwa. Post your item for free!</p></div>
+      <button type="button" onClick={() => navigate(user ? "/second-hand/post" : `/sign-in?redirect_url=${encodeURIComponent("/second-hand/post")}`)} className="relative z-10 inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#f36a0a] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-orange-700 sm:min-h-12 sm:px-6 sm:text-sm">Sell for Free <span aria-hidden="true">→</span></button>
+      <span aria-hidden="true" className="pointer-events-none absolute -right-5 -top-8 h-36 w-36 rounded-full border-[18px] border-white/30" />
+    </section>;
+
+  return <div className="-mx-3 mt-0 bg-white px-3 pt-1 pb-2">
+    <section className="-mx-1 h-[12.5rem] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-[#ffd2b9] via-[#fff0e8] to-[#ffe1d5] p-2 shadow-[0_6px_18px_rgba(206,99,27,0.08)] sm:h-auto sm:min-h-[12.5rem] sm:p-3">
+      <div className="grid h-full min-h-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] items-center gap-2 sm:grid-cols-[minmax(13rem,0.9fr)_minmax(0,1.5fr)] sm:gap-3">
+        <div className="flex min-w-0 flex-col justify-center px-0.5 sm:px-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <span className="shrink-0 text-[2.55rem] leading-none text-[#f36a0a] sm:text-5xl" aria-hidden="true">♻︎</span>
+            <div className="min-w-0"><h2 className="text-[1.05rem] font-black leading-[1.02] tracking-tight text-[#17233e] sm:text-xl">Second-Hand<br /> Finds</h2><span className="mt-0.5 inline-flex rounded-full bg-[#f36a0a] px-1.5 py-0.5 text-[7px] font-extrabold text-white sm:px-2 sm:text-[8px]">PRE-OWNED</span></div>
+          </div>
+          <p className="mt-1 text-[10px] font-medium leading-3 text-[#17233e] sm:text-sm">Great items. Better prices.</p>
+          <button type="button" onClick={() => navigate("/second-hand")} className="mt-1.5 inline-flex min-h-7 w-fit items-center gap-1 rounded-full border border-[#f36a0a] bg-white/50 px-2 text-[8px] font-bold text-[#f36a0a] transition hover:bg-white sm:min-h-9 sm:gap-2 sm:px-3 sm:text-xs">View all Second-Hand <svg aria-hidden="true" className="h-3 w-3" viewBox="0 0 20 20" fill="none"><path d="M3.5 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></button>
+        </div>
+        {recent.length ? <div className="min-w-0">
+          <div className="scrollbar-none flex h-[11rem] snap-x snap-mandatory gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:h-auto sm:gap-2">
+            {recent.map((item) => <button key={item._id} type="button" onClick={() => navigate(`/second-hand/${item._id}`)} className="w-[7.75rem] shrink-0 snap-start overflow-hidden rounded-[0.85rem] bg-white p-1 text-left shadow-[0_3px_10px_rgba(23,36,58,0.05)] sm:w-[8.5rem] sm:rounded-[1rem] sm:p-1.5">
+              <span className="relative block h-[4.5rem] overflow-hidden rounded-md bg-[#f8f7f5] sm:h-auto sm:aspect-square sm:rounded-lg">{item.images?.[0] ? <img src={item.images[0]} alt={item.title || ""} loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[8px] text-gray-400 sm:text-xs">No photo</span>}<span className="absolute bottom-1 left-1 rounded-full bg-[#ffc9ad] px-1.5 py-0.5 text-[7px] font-bold leading-3 text-[#17233e]">{item.condition === "LIKE_NEW" ? "Like New" : item.condition === "FAIR" ? "Fair" : "Good"}</span><span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white/90 text-[12px] leading-none text-[#17233e] sm:h-5 sm:w-5 sm:text-sm">♡</span></span>
+              <span className="mt-1 block truncate text-[9px] font-semibold leading-3 text-[#17233e] sm:mt-1.5 sm:text-xs">{item.title}</span>
+              <span className="mt-0.5 block truncate text-[10px] font-black leading-3 text-[#e85c08] sm:text-sm">UGX {Number(item.price || 0).toLocaleString("en-UG")}</span>
+              <span className="mt-0.5 block truncate text-[8px] leading-3 text-[#17233e] sm:mt-1 sm:text-[10px]">⌖ {item.location?.area || item.location?.district || "Uganda"}</span>
+            </button>)}
+          </div>
+          <div className="mt-1 flex justify-center gap-1" aria-hidden="true">{Array.from({ length: Math.max(1, Math.ceil(recent.length / 3)) }, (_, i) => <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === 0 ? "bg-[#f36a0a]" : "bg-gray-300"}`} />)}</div>
+        </div> : <button type="button" onClick={() => navigate("/second-hand")} className="flex min-h-24 items-center justify-center rounded-xl bg-white/60 px-1 text-center text-[10px] font-bold text-orange-700 sm:min-h-32 sm:rounded-2xl sm:text-sm">Browse Second-Hand finds →</button>}
+      </div>
+    </section>
+
+  </div>;
 };
 
 const CompactProduct = ({ product, navigate, prefetchRoute }) => (
@@ -1646,8 +1696,8 @@ const FlashCountdown = ({ deadline, size = "md" }) => {
   );
 };
 
-const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
-  const { products, loadingProducts, navigate, prefetchRoute, formatCurrency, toggleProductLike, addToCart, customTopCategories, subcategoriesByParent, brands } = useAppContext();
+const MegaStoreHome = ({ siteContent, initialProducts = [], secondHandEnabled = false }) => {
+  const { products, loadingProducts, navigate, prefetchRoute, formatCurrency, toggleProductLike, addToCart, customTopCategories, subcategoriesByParent, brands, user } = useAppContext();
   const [recentlyViewedIds, setRecentlyViewedIds] = useState([]);
   const [flashClockTick, setFlashClockTick] = useState(0);
 
@@ -1913,6 +1963,8 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
       formatCurrency={formatCurrency}
       toggleProductLike={toggleProductLike}
       addToCart={addToCart}
+      user={user}
+      secondHandEnabled={secondHandEnabled}
     />
     <main className="hidden bg-[#f8fafc] px-4 pb-16 pt-4 md:block">
       <div className="mx-auto max-w-[1420px]">
@@ -1977,6 +2029,8 @@ const MegaStoreHome = ({ siteContent, initialProducts = [] }) => {
           topRailTiles={topRailTiles}
           sortedProducts={sortedProducts}
         />
+
+        {secondHandEnabled ? <section className="mt-6"><SecondHandHomeSections navigate={navigate} user={user} /></section> : null}
 
         {homeProducts.length ? (
           <section className="mt-6 rounded-md bg-orange-50 p-4">

@@ -19,7 +19,7 @@ const Home = async () => {
   return (
     <>
       <Navbar />
-      <MegaStoreHome siteContent={siteContent} initialProducts={initialProducts} />
+      <MegaStoreHome siteContent={siteContent} initialProducts={initialProducts} secondHandEnabled={process.env.SECOND_HAND_ENABLED === "true"} />
       <Footer />
     </>
   );

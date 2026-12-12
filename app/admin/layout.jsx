@@ -29,6 +29,7 @@ const menuItems = [
     { name: 'Tags', path: '/admin/tags', icon: 'tags' },
     { name: 'Top Brands', path: '/admin/brands', icon: 'brands' },
     { name: 'Analytics', path: '/admin/analytics', icon: 'analytics' },
+    ...(process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED === 'true' ? [{ name: 'Second-Hand', path: '/admin/second-hand', icon: 'products' }] : []),
 ];
 
 const AdminLayout = ({ children }) => {

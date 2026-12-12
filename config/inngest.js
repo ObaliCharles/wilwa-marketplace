@@ -6,6 +6,7 @@ import Product from "@/models/Product";
 import { generateSellerInvoicesForPeriod } from "@/lib/sellerInvoiceGeneration";
 import { computeBannerLifecycleStatus } from "@/lib/bannerStatus";
 import { expireStalePendingGatewayOrders } from "@/lib/paymentSettlement";
+import { runSecondHandMaintenance } from "@/lib/secondHand";
 
 // Create a client to send and receive events
 export const inngest = new Inngest({ id: "wilwa-next" });
@@ -170,4 +171,13 @@ export const expireStaleGatewayCheckouts = inngest.createFunction(
         const result = await expireStalePendingGatewayOrders({ olderThanMinutes: 30 });
         return { success: true, ...result };
     }
+);
+
+export const maintainSecondHand = inngest.createFunction(
+  { id: "maintain-second-hand" },
+  { cron: "0 * * * *" },
+  async () => {
+    if (process.env.SECOND_HAND_ENABLED !== "true" && process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED !== "true") return { success: true, skipped: true };
+    return { success: true, ...(await runSecondHandMaintenance()) };
+  }
 );

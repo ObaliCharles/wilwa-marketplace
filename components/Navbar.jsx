@@ -932,6 +932,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
     {
       title: "Support & More",
       items: [
+        ...(process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED === "true" ? [{ label: "Second-Hand", href: "/second-hand", icon: "shopping" }] : []),
         { label: "Help Center", href: "/help", icon: "help" },
         { label: "Become a Vendor", href: "/become-a-vendor", icon: "seller" },
         { label: "Chat with Us", href: "/inbox?tab=support", icon: "chat" },
