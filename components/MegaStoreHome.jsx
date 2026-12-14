@@ -823,6 +823,8 @@ const MobileHome = ({
 
       {secondHandEnabled ? <SecondHandHomeSections navigate={navigate} user={user} placement="finds" /> : null}
 
+      {secondHandEnabled ? <section className="relative mt-2 flex min-h-28 items-center justify-between gap-3 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-r from-[#fff1e7] via-white to-[#fff5ed] px-4 py-4 shadow-sm sm:mt-3 sm:px-6"><div className="flex min-w-0 items-center gap-3"><span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-3xl text-orange-700 sm:flex" aria-hidden="true">⌕</span><div><h2 className="text-lg font-black text-[#17243a] sm:text-xl">Looking for Something?</h2><p className="mt-1 text-xs text-gray-600 sm:text-sm">Can&apos;t find what you need? Post a request and let sellers find you.</p><button type="button" onClick={() => navigate("/buyer-requests")} className="mt-2 text-xs font-bold text-orange-700 underline underline-offset-2">Browse Buyer Requests</button></div></div><button type="button" onClick={() => navigate(user ? "/buyer-requests/post" : `/sign-in?redirect_url=${encodeURIComponent("/buyer-requests/post")}`)} className="min-h-10 shrink-0 rounded-full bg-orange-600 px-4 text-xs font-bold text-white sm:px-5">Post a Request</button></section> : null}
+
       {dealProducts.length ? (
         <section className="-mx-3 mt-0 bg-white px-3 pt-1 pb-2">
           <div className="-mx-1 mb-3 grid min-w-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-2 rounded-[1.8rem] bg-gradient-to-br from-[#fff2e5] via-[#fff5ed] to-[#ffe4d0] px-3 py-3.5 shadow-[0_10px_26px_rgba(206,99,27,0.12)]">

@@ -914,6 +914,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
         { label: "My Payment Methods", href: "/payment-methods", icon: "payment" },
         showAdmin ? { label: "Admin Dashboard", href: "/admin", icon: "admin", badge: "Admin" } : null,
         showSeller ? { label: "Seller Dashboard", href: "/seller", icon: "seller", badge: "Seller" } : null,
+        showSeller && process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED === "true" ? { label: "Buyer Requests", href: "/seller/buyer-requests", icon: "orders" } : null,
         showRider ? { label: "Delivery Dashboard", href: "/dashboard/rider", icon: "delivery", badge: "Rider" } : null,
       ].filter(Boolean),
     },
@@ -921,6 +922,7 @@ const Navbar = ({ hideMobileHeader = false, mobilePageTitle = "", showMobilePage
       title: "Orders & Services",
       items: [
         { label: "My Orders", href: "/my-orders", icon: "orders" },
+        ...(process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED === "true" ? [{ label: "My Purchase Requests", href: "/account/purchase-requests", icon: "orders" }] : []),
         { label: "Track Order", href: "/track-order", icon: "track" },
         // Riders get their own dashboard here; for everyone else this pointed
         // at /my-orders and was a straight duplicate of the row above it.

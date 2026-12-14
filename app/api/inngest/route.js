@@ -5,6 +5,7 @@ import {
   expireFlashDeals,
   expireStaleGatewayCheckouts,
   maintainSecondHand,
+  maintainPublicBuyerRequests,
   inngest,
   syncBannerStatuses,
   syncUserCreation,
@@ -25,5 +26,6 @@ export const { GET, POST, PUT } = serve({
     expireFlashDeals,
     expireStaleGatewayCheckouts,
     maintainSecondHand,
+    maintainPublicBuyerRequests,
   ],
 });

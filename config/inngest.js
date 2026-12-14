@@ -6,7 +6,7 @@ import Product from "@/models/Product";
 import { generateSellerInvoicesForPeriod } from "@/lib/sellerInvoiceGeneration";
 import { computeBannerLifecycleStatus } from "@/lib/bannerStatus";
 import { expireStalePendingGatewayOrders } from "@/lib/paymentSettlement";
-import { runSecondHandMaintenance } from "@/lib/secondHand";
+import { runPublicBuyerRequestMaintenance, runSecondHandMaintenance } from "@/lib/secondHand";
 
 // Create a client to send and receive events
 export const inngest = new Inngest({ id: "wilwa-next" });
@@ -179,5 +179,15 @@ export const maintainSecondHand = inngest.createFunction(
   async () => {
     if (process.env.SECOND_HAND_ENABLED !== "true" && process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED !== "true") return { success: true, skipped: true };
     return { success: true, ...(await runSecondHandMaintenance()) };
+  }
+);
+
+export const maintainPublicBuyerRequests = inngest.createFunction(
+  { id: "maintain-public-buyer-requests" },
+  { cron: "0 * * * *" },
+  async () => {
+    if (process.env.SECOND_HAND_ENABLED !== "true" && process.env.NEXT_PUBLIC_SECOND_HAND_ENABLED !== "true") return { success: true, skipped: true };
+    await connectDB();
+    return { success: true, ...(await runPublicBuyerRequestMaintenance()) };
   }
 );
