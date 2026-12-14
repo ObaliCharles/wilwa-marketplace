@@ -57,10 +57,16 @@ export async function PATCH(request, { params }) {
     const changedContent = JSON.stringify(current.images) !== JSON.stringify(parsed.value.images) || current.description !== parsed.value.description;
     const fromStatus = current.status;
     const nextStatus = submitting || (fromStatus === "ACTIVE" && changedContent) ? "PENDING_APPROVAL" : fromStatus;
-    const update = { $set: { ...parsed.value, status: nextStatus } };
-    if (submitting && !current.publishedAt) update.$set.publishedAt = new Date();
-    if (nextStatus !== fromStatus) update.$push = { statusHistory: { from: fromStatus, to: nextStatus, changedBy: sellerId, role: "seller", at: new Date(), note: "Listing content submitted for review" } };
-    const updated = await SecondHandListing.findOneAndUpdate({ _id: id, sellerId, status: fromStatus }, update, { new: true, runValidators: true });
+    // Applying a nested location object together with runValidators in a
+    // findOneAndUpdate can trigger a Mongoose subdocument validation error.
+    // Assign the normalized fields to the document and use document validation
+    // so updates follow the same schema rules as listing creation.
+    current.set({ ...parsed.value, status: nextStatus });
+    if (submitting && !current.publishedAt) current.publishedAt = new Date();
+    if (nextStatus !== fromStatus) {
+      current.statusHistory.push({ from: fromStatus, to: nextStatus, changedBy: sellerId, role: "seller", at: new Date(), note: "Listing content submitted for review" });
+    }
+    const updated = await current.save();
     if (!updated) return NextResponse.json({ success: false, message: "Listing changed already. Refresh and try again." }, { status: 409 });
     if (updated.status === "PENDING_APPROVAL" && fromStatus !== "PENDING_APPROVAL") await sendSecondHandNotifications((await getSecondHandAdminIds()).map((userId) => ({ userId, title: "Second-Hand listing needs review", message: `${updated.title} was submitted for approval.`, ctaPath: "/admin/second-hand" })));
     return NextResponse.json({ success: true, listing: { _id: String(updated._id), status: updated.status } });
