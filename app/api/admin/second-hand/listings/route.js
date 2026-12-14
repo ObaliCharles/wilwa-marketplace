@@ -13,8 +13,25 @@ export async function GET(request) {
   if (!isSecondHandEnabled()) return NextResponse.json({ success: false, message: "Not found" }, { status: 404 });
   const adminId = await getRequestUserId(request); if (!adminId || !(await authAdmin(adminId))) return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 403 });
   try {
-    await connectDB(); const status = new URL(request.url).searchParams.get("status") || "PENDING_APPROVAL";
-    const rows = await SecondHandListing.find(status === "ALL" ? {} : { status }).sort({ createdAt: 1 }).limit(100).select("+imei").lean();
+    await connectDB(); const params = new URL(request.url).searchParams; const status = params.get("status") || "PENDING_APPROVAL"; const page = Math.max(1, Number(params.get("page")) || 1); const limit = Math.min(40, Math.max(1, Number(params.get("limit")) || 20));
+    const filter = {};
+    if (status !== "ALL") {
+      if (!(["DRAFT", "PENDING_APPROVAL", "ACTIVE", "SOLD", "EXPIRED", "REJECTED", "REMOVED"].includes(status))) return NextResponse.json({ success: false, message: "Invalid listing status." }, { status: 400 });
+      filter.status = status;
+    }
+    if (params.get("category")) filter.categoryId = params.get("category").slice(0, 80);
+    if (params.get("condition")) filter.condition = params.get("condition");
+    if (params.get("location")) filter["location.district"] = new RegExp(params.get("location").slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const search = (params.get("q") || "").trim().slice(0, 100);
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const sellerMatches = await User.find({ $or: [{ name: new RegExp(escaped, "i") }, { email: new RegExp(escaped, "i") }, { phoneNumber: new RegExp(escaped, "i") }] }).select("_id").limit(100).lean();
+      const possibleIds = sellerMatches.map((seller) => seller._id);
+      if (/^[a-f\d]{24}$/i.test(search)) possibleIds.push(search);
+      filter.$or = [{ title: new RegExp(escaped, "i") }, { sellerId: { $in: possibleIds } }];
+    }
+    const sortKey = params.get("sort"); const sort = sortKey === "oldest" ? { createdAt: 1 } : sortKey === "price-low" ? { price: 1, createdAt: -1 } : sortKey === "price-high" ? { price: -1, createdAt: -1 } : { createdAt: -1 };
+    const [rows, total] = await Promise.all([SecondHandListing.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).select("+imei").lean(), SecondHandListing.countDocuments(filter)]);
     const sellerIds = [...new Set(rows.map((item) => item.sellerId))];
     const [sellers, reportCounts, restrictions] = await Promise.all([
       User.find({ _id: { $in: sellerIds } }).select("name email phoneNumber isVerified verificationStatus accountStatus").lean(),
@@ -25,7 +42,7 @@ export async function GET(request) {
     const listingIds = rows.map((item) => item._id);
     const duplicateRows = listingIds.length ? await SecondHandListing.find({ _id: { $nin: listingIds }, imageHashes: { $in: rows.flatMap((item) => item.imageHashes || []) } }).select("imageHashes").lean() : [];
     const duplicateHashes = new Set(duplicateRows.flatMap((item) => item.imageHashes || []));
-    return NextResponse.json({ success: true, listings: rows.map((item) => ({ ...item, seller: { ...(sellerMap.get(item.sellerId) || {}), suspended: Boolean(restrictionMap.get(item.sellerId)?.suspended) }, reportCount: countMap.get(String(item._id)) || 0, duplicateImageMatch: (item.imageHashes || []).some((hash) => duplicateHashes.has(hash)) })) });
+    return NextResponse.json({ success: true, listings: rows.map((item) => ({ ...item, seller: { ...(sellerMap.get(item.sellerId) || {}), suspended: Boolean(restrictionMap.get(item.sellerId)?.suspended) }, reportCount: countMap.get(String(item._id)) || 0, duplicateImageMatch: (item.imageHashes || []).some((hash) => duplicateHashes.has(hash)) })), total, page, pages: Math.max(1, Math.ceil(total / limit)) });
   } catch (error) { console.error("Second-Hand admin listings failed", error); return NextResponse.json({ success: false, message: "Unable to load moderation queue." }, { status: 500 }); }
 }
 

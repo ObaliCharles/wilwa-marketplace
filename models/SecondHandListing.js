@@ -3,6 +3,7 @@ import { LISTING_CONDITIONS, LISTING_STATUSES } from "@/lib/secondHandConfig";
 
 const listingSchema = new mongoose.Schema({
   sellerId: { type: String, required: true, index: true },
+  sellerRequestId: { type: mongoose.Schema.Types.ObjectId, ref: "SecondHandSellerRequest" },
   title: { type: String, required: function () { return this.status !== "DRAFT"; }, trim: true, maxlength: 100 },
   description: { type: String, required: function () { return this.status !== "DRAFT"; }, trim: true, maxlength: 4000 },
   categoryId: { type: String, required: function () { return this.status !== "DRAFT"; }, maxlength: 80 },
@@ -37,6 +38,7 @@ const listingSchema = new mongoose.Schema({
 listingSchema.index({ status: 1, categoryId: 1, createdAt: -1 });
 listingSchema.index({ sellerId: 1, status: 1 });
 listingSchema.index({ "location.district": 1 });
+listingSchema.index({ sellerRequestId: 1 }, { unique: true, sparse: true });
 listingSchema.index({ title: "text", description: "text" });
 
 export default mongoose.models.SecondHandListing || mongoose.model("SecondHandListing", listingSchema);

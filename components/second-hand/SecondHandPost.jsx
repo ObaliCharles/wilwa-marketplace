@@ -10,13 +10,15 @@ const STORAGE_KEY = "wilwa-second-hand-draft";
 const emptyDraft = () => ({ title: "", description: "", categoryId: "Phones & Tablets", price: "", condition: "GOOD", images: [], imageHashes: [], defects: [], attributes: {}, imei: "", district: "", areaId: "" });
 
 export default function SecondHandPost() {
-  const [step, setStep] = useState(0); const [draftId, setDraftId] = useState(""); const [data, setData] = useState(emptyDraft); const [areas, setAreas] = useState([]); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useState("");
+  const [step, setStep] = useState(0); const [draftId, setDraftId] = useState(""); const [sellerRequestId, setSellerRequestId] = useState(""); const [data, setData] = useState(emptyDraft); const [areas, setAreas] = useState([]); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useState("");
   const [draftRestored, setDraftRestored] = useState(false);
   const stepRef = useRef(0); const draftIdRef = useRef(""); const dataRef = useRef(data);
   useEffect(() => { fetch("/api/areas").then((r) => r.json()).then((result) => setAreas(result.areas || [])).catch(() => {}); }, []);
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
+      const queryRequestId = new URLSearchParams(window.location.search).get("sellerRequestId") || "";
+      setSellerRequestId(saved?.sellerRequestId || queryRequestId);
       if (saved?.data) {
         const restoredData = { ...emptyDraft(), ...saved.data };
         const restoredStep = Math.max(0, Math.min(3, Number(saved.step) || 0));
@@ -28,10 +30,10 @@ export default function SecondHandPost() {
   }, []);
   useEffect(() => {
     if (!draftRestored) return;
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ data, draftId, step })); } catch { /* Storage may be disabled or full. */ }
-  }, [data, draftId, step, draftRestored]);
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ data, draftId, step, sellerRequestId })); } catch { /* Storage may be disabled or full. */ }
+  }, [data, draftId, step, sellerRequestId, draftRestored]);
   const persistDraft = (nextData = dataRef.current, nextDraftId = draftIdRef.current, nextStep = stepRef.current) => {
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: nextData, draftId: nextDraftId, step: nextStep })); } catch { /* Storage may be disabled or full. */ }
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ data: nextData, draftId: nextDraftId, step: nextStep, sellerRequestId })); } catch { /* Storage may be disabled or full. */ }
   };
   const updateData = (updater) => {
     const nextData = typeof updater === "function" ? updater(dataRef.current) : updater;
@@ -58,9 +60,9 @@ export default function SecondHandPost() {
       set("images", [...dataRef.current.images, ...images]);
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
-  const saveDraft = async () => { const activeId = draftIdRef.current; const activeData = dataRef.current; const response = await fetch(activeId ? `/api/second-hand/${activeId}` : "/api/second-hand", { method: activeId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...activeData, price: Number(activeData.price) || 0, status: "DRAFT", location: { district: activeData.district, areaId: activeData.areaId } }) }); const result = await response.json(); if (!response.ok) throw new Error(result.message); if (!activeId) changeDraftId(result.listing._id); };
+  const saveDraft = async () => { const activeId = draftIdRef.current; const activeData = dataRef.current; const response = await fetch(activeId ? `/api/second-hand/${activeId}` : "/api/second-hand", { method: activeId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...activeData, ...(sellerRequestId ? { sellerRequestId } : {}), price: Number(activeData.price) || 0, status: "DRAFT", location: { district: activeData.district, areaId: activeData.areaId } }) }); const result = await response.json(); if (!response.ok) throw new Error(result.message); if (!activeId) changeDraftId(result.listing._id); };
   const next = async () => { if (step === 0 && !data.images.length) return setError("Add at least one photo."); if (step === 1 && (!data.title.trim() || !data.price || Number(data.price) <= 0)) return setError("Add a title and a valid price."); if (step === 2 && data.description.trim().length < 10) return setError("Add a little more detail about the item."); setError(""); setBusy(true); try { await saveDraft(); changeStep((s) => Math.min(3, s + 1)); } catch (e) { setError(e.message); } finally { setBusy(false); } };
-  const submit = async () => { setBusy(true); setError(""); try { const activeId = draftIdRef.current; const activeData = dataRef.current; const payload = { ...activeData, price: Number(activeData.price), status: "PENDING_APPROVAL", location: { district: activeData.district, areaId: activeData.areaId } }; const response = await fetch(activeId ? `/api/second-hand/${activeId}` : "/api/second-hand", { method: activeId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const result = await response.json(); if (!response.ok) throw new Error(result.message); window.localStorage.removeItem(STORAGE_KEY); changeDraftId(""); setDone("Your listing is under review. We’ll notify you when it is approved."); } catch (e) { setError(e.message); } finally { setBusy(false); } };
+  const submit = async () => { setBusy(true); setError(""); try { const activeId = draftIdRef.current; const activeData = dataRef.current; const payload = { ...activeData, ...(sellerRequestId ? { sellerRequestId } : {}), price: Number(activeData.price), status: "PENDING_APPROVAL", location: { district: activeData.district, areaId: activeData.areaId } }; const response = await fetch(activeId ? `/api/second-hand/${activeId}` : "/api/second-hand", { method: activeId ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const result = await response.json(); if (!response.ok) throw new Error(result.message); window.localStorage.removeItem(STORAGE_KEY); changeDraftId(""); setDone("Your listing is under review. We’ll notify you when it is approved."); } catch (e) { setError(e.message); } finally { setBusy(false); } };
   const parentAreas = areas.filter((area) => area.type === "CITY"); const selectedParent = parentAreas.find((city) => String(city._id) === data.district); const childAreas = areas.filter((area) => String(area.parentId || "") === String(selectedParent?._id || data.district));
   const categoryKey = data.categoryId.toLowerCase(); const attrFields = categoryKey.includes("phone") ? [["brand", "Brand"], ["model", "Model"], ["storage", "Storage"], ["batteryHealth", "Battery health"]] : categoryKey.includes("computer") || categoryKey.includes("laptop") ? [["processor", "Processor"], ["ram", "RAM"], ["storage", "Storage"]] : categoryKey.includes("fashion") || categoryKey.includes("cloth") ? [["size", "Size"]] : [];
   const completeness = Math.min(100, Math.round((Number(Boolean(data.images.length >= 3)) + Number(Boolean(data.title)) + Number(Boolean(data.description)) + Number(Boolean(data.defects.length || data.description)) + Number(Boolean(data.areaId))) * 20));

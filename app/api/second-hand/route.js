@@ -7,6 +7,7 @@ import { validateListingInput } from "@/lib/secondHandValidation";
 import { getSecondHandAdminIds, publicListingFilter, sendSecondHandNotifications } from "@/lib/secondHand";
 import { serializePublicListing } from "@/lib/secondHandSerializers";
 import SecondHandSellerRestriction from "@/models/SecondHandSellerRestriction";
+import SecondHandSellerRequest from "@/models/SecondHandSellerRequest";
 
 export async function GET(request) {
   if (!isSecondHandEnabled()) return NextResponse.json({ success: false, message: "Not found" }, { status: 404 });
@@ -47,7 +48,20 @@ export async function POST(request) {
     if (activeCount >= SECOND_HAND_LIMITS.activeListings) return NextResponse.json({ success: false, message: "You can have up to five active or pending listings." }, { status: 400 });
     const submit = body.status !== "DRAFT";
     const status = submit ? "PENDING_APPROVAL" : "DRAFT";
-    const listing = await SecondHandListing.create({ ...parsed.value, sellerId, status, statusHistory: [{ from: "", to: status, changedBy: sellerId, role: "seller", note: submit ? "Submitted for review" : "Draft saved" }] });
+    let sellerRequest = null;
+    if (body.sellerRequestId) {
+      if (!/^[a-f\d]{24}$/i.test(String(body.sellerRequestId))) return NextResponse.json({ success: false, message: "Invalid seller request." }, { status: 400 });
+      sellerRequest = await SecondHandSellerRequest.findOne({ _id: body.sellerRequestId, sellerId, status: "APPROVED", listingId: null }).select("_id").lean();
+      if (!sellerRequest) return NextResponse.json({ success: false, message: "Only your approved, unlinked seller request can be used." }, { status: 409 });
+    }
+    const listing = await SecondHandListing.create({ ...parsed.value, sellerId, ...(sellerRequest ? { sellerRequestId: sellerRequest._id } : {}), status, statusHistory: [{ from: "", to: status, changedBy: sellerId, role: "seller", note: submit ? "Submitted for review" : "Draft saved" }] });
+    if (sellerRequest) {
+      const linked = await SecondHandSellerRequest.updateOne({ _id: sellerRequest._id, sellerId, status: "APPROVED", listingId: null }, { $set: { listingId: listing._id } });
+      if (!linked.modifiedCount) {
+        await SecondHandListing.deleteOne({ _id: listing._id, sellerId });
+        return NextResponse.json({ success: false, message: "This approved seller request has already been linked to a listing." }, { status: 409 });
+      }
+    }
     if (submit) await sendSecondHandNotifications((await getSecondHandAdminIds()).map((userId) => ({ userId, title: "Second-Hand listing needs review", message: `${listing.title} was submitted for approval.`, ctaPath: "/admin/second-hand" })));
     return NextResponse.json({ success: true, listing: { _id: String(listing._id), status: listing.status } }, { status: 201 });
   } catch (error) { console.error("Second-Hand listing create failed", error); return NextResponse.json({ success: false, message: "Unable to save listing." }, { status: 500 }); }
